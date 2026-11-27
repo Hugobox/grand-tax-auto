@@ -1,0 +1,26 @@
+{
+ "acacia": {
+  "radius": 0.511,
+  "triangles": 2338
+ },
+ "cypress": {
+  "radius": 0.118,
+  "triangles": 737
+ },
+ "maple": {
+  "radius": 0.515,
+  "triangles": 892
+ },
+ "poplar": {
+  "radius": 0.263,
+  "triangles": 2975
+ },
+ "tree": {
+  "radius": 0.388,
+  "triangles": 2944
+ },
+ "tupelo": {
+  "radius": 0.328,
+  "triangles": 2513
+ }
+}

@@ -1,0 +1,62 @@
+:root { --fg: #f4f1ea; --muted: #b9b3a6; --accent: #e8b04a; --panel: rgba(20, 22, 26, 0.86); }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #cce4fc; font-family: system-ui, "Segoe UI", sans-serif; color: var(--fg); }
+#view { display: block; width: 100vw; height: 100vh; touch-action: none; }
+#crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 2px #000; pointer-events: none; }
+#hud { position: fixed; left: 12px; top: 10px; font-size: 13px; text-shadow: 0 1px 2px #000; pointer-events: none; display: flex; gap: 14px; }
+#fps { color: var(--muted); }
+#clock { font-variant-numeric: tabular-nums; font-weight: 700; }
+#hint { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); padding: 6px 14px; border-radius: 8px;
+  background: rgba(20, 22, 26, 0.7); font-size: 15px; pointer-events: none; }
+#hint[hidden] { display: none; }
+
+.panel-wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.35); padding: 16px; }
+.panel-wrap.hidden { display: none; }
+.panel { background: var(--panel); border-radius: 14px; padding: 22px 26px; max-width: 460px; width: 100%; max-height: 90vh; overflow: auto; box-sizing: border-box; }
+h1 { margin: 0; font-size: 28px; letter-spacing: 0.5px; }
+.sub { margin: 2px 0 14px; color: var(--muted); }
+.small { font-size: 12px; margin: 12px 0 0; }
+.bar { height: 6px; background: #3a3d44; border-radius: 3px; overflow: hidden; }
+#bar { height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+#status { font-size: 13px; color: var(--muted); }
+button#play { display: block; width: 100%; padding: 12px; font-size: 18px; font-weight: 600; border: 0; border-radius: 10px;
+  background: var(--accent); color: #1c1c1c; cursor: pointer; margin: 6px 0 14px; }
+button#play:hover { filter: brightness(1.08); }
+.help { font-size: 13px; line-height: 1.9; color: var(--muted); margin-bottom: 12px; }
+kbd { display: inline-block; min-width: 14px; padding: 0 5px; border-radius: 4px; background: #3a3d44; color: var(--fg); font: 12px/18px monospace; text-align: center; margin-right: 2px; }
+#teleports { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 12px; }
+#teleports button { text-align: left; padding: 7px 9px; border: 1px solid #4a4d55; background: #2a2d33; color: var(--fg); border-radius: 8px; cursor: pointer; font-size: 13px; }
+#teleports button:hover { border-color: var(--accent); }
+#teleports button b { color: var(--accent); margin-right: 6px; }
+.opts { display: grid; gap: 8px; }
+.seg { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+.seg span { width: 72px; }
+.seg button { flex: 1; padding: 6px 4px; border: 1px solid #4a4d55; background: #2a2d33; color: var(--fg); border-radius: 7px; cursor: pointer; font-size: 13px; }
+.seg button.on { background: var(--accent); border-color: var(--accent); color: #1c1c1c; font-weight: 600; }
+
+.touch-only { display: none; }
+body.touch .touch-only { display: block; }
+body.touch .desktop-only { display: none; }
+#touch { position: fixed; inset: 0; pointer-events: none; }
+#stick { position: absolute; left: 28px; bottom: 28px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.35); pointer-events: auto; touch-action: none; }
+#knob { position: absolute; left: 40px; top: 40px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); }
+.tbtn { position: absolute; width: 62px; height: 62px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.4); background: rgba(0, 0, 0, 0.3);
+  color: #fff; font-size: 26px; pointer-events: auto; touch-action: none; }
+#btn-jump { right: 28px; bottom: 40px; }
+#btn-menu { right: 28px; top: 20px; width: 48px; height: 48px; font-size: 20px; }
+
+/* title screen: the poster while loading; the menu sits beside it until the tour starts */
+#splash { position: fixed; inset: 0; z-index: 2; overflow: hidden; background: #000; transition: opacity 0.6s; }
+#splash .bg { position: absolute; inset: -40px; background: url(splash.webp) center / cover; filter: blur(28px) brightness(0.45); }
+#splash img { position: absolute; left: 50%; top: 0; height: 100%; transform: translateX(-50%); box-shadow: 0 0 60px rgba(0, 0, 0, 0.7); }
+#splashbar { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); width: min(420px, 80vw); text-align: center;
+  font: 600 14px system-ui, sans-serif; color: #fff; text-shadow: 0 1px 3px #000; }
+#splashbar .track { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.25); overflow: hidden; margin-bottom: 8px; }
+#splashfill { height: 100%; width: 0; background: #e8b04a; transition: width 0.2s; }
+body.loading #overlay { display: none; }
+body:not(.loading) #splashbar { display: none; }
+body.splashing #overlay { z-index: 3; justify-content: flex-end; background: transparent; padding-right: 4vw; }
+body.splashing #overlay #loading { display: none; }
+body:not(.splashing) #splash { opacity: 0; pointer-events: none; }
+@media (max-aspect-ratio: 4/3) { body.splashing #overlay { justify-content: center; padding-right: 16px; } #splash img { opacity: 0.5; } }
