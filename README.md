@@ -4,7 +4,7 @@ Un petit jeu de conduite dans le navigateur, sur toute l'île de Montréal recon
 de la Ville de Montréal, d'OpenStreetMap et de la STM. On marche, on prend n'importe quelle voiture, on vole en
 hélicoptère, on se téléporte avec la carte.
 
-**Jouer :** _(lien Cloudflare Pages)_
+**Jouer :** https://grand-tax-auto.pages.dev
 
 ## Commandes
 
