@@ -103,3 +103,6 @@ body.splashing #overlay { z-index: 3; justify-content: flex-end; background: tra
 body.splashing #overlay #loading { display: none; }
 body:not(.splashing) #splash { opacity: 0; pointer-events: none; }
 @media (max-aspect-ratio: 4/3) { body.splashing #overlay { justify-content: center; padding-right: 16px; } #splash img { opacity: 0.5; } }
+/* the loading / title screen: no game labels over it (the street's name, the phone, the job and mission banners) */
+body.loading #street, body.splashing #street, body.loading #phone, body.splashing #phone,
+body.loading #job, body.splashing #job, body.loading #mission, body.splashing #mission { display: none; }
