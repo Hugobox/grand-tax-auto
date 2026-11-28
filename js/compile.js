@@ -1,0 +1,1 @@
+function l(i,e,o,m=null){const t=i.compile(e,o,m??e);return new Promise(p=>{const n=()=>{for(const s of t){const c=i.properties.get(s).currentProgram;(!c||c.isReady())&&t.delete(s)}t.size?setTimeout(n,10):p(e)};setTimeout(n,10)})}export{l as compileAsync};
