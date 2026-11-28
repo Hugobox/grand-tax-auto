@@ -15,7 +15,6 @@ hélicoptère, on se téléporte avec la carte.
 | Maj, Espace | courir, sauter |
 | V | prendre la voiture la plus proche (garée, dans la circulation, ou laissée plus tôt) / descendre ; près d'un héliport : l'hélicoptère ; à une entrée de métro (panneau « M ») : le plan du réseau, cliquer sur une station pour y aller ; à la porte avant d'un autobus arrêté : y monter |
 | M | carte de l'île : cliquer pour s'y rendre |
-| 1 – 9 | lieux (Place des Festivals, Vieux-Port, mont Royal, Oratoire…) |
 | R | retour au départ |
 | J, F, N | jour / nuit, lampe torche, vol libre |
 | Échap | pause et réglages |
