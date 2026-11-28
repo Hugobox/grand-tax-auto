@@ -43,8 +43,7 @@ body.touch .desktop-only { display: none; }
 #knob { position: absolute; left: 40px; top: 40px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); }
 .tbtn { position: absolute; width: 62px; height: 62px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.4); background: rgba(0, 0, 0, 0.3);
   color: #fff; font-size: 26px; pointer-events: auto; touch-action: none; }
-#btn-jump { right: 28px; bottom: 40px; }
-#btn-menu { right: 28px; top: 20px; width: 48px; height: 48px; font-size: 20px; }
+#btn-menu { right: 28px; top: 72px; width: 48px; height: 48px; font-size: 20px; }   /* under the money and the stars */
 
 /* title screen: the poster while loading; the menu sits beside it until the tour starts */
 #splash { position: fixed; inset: 0; z-index: 2; overflow: hidden; background: #000; transition: opacity 0.6s; }
