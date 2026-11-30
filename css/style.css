@@ -15,7 +15,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cce4fc; fon
 .panel { background: linear-gradient(180deg, rgba(30, 32, 38, 0.94), rgba(16, 17, 21, 0.94)); border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 18px; padding: 26px 28px 20px; max-width: 560px; width: 100%; max-height: 90vh; overflow: auto; box-sizing: border-box;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px); scrollbar-width: thin; scrollbar-color: #4a4d55 transparent; }
-h1 { margin: 0; font-size: 30px; letter-spacing: 0.3px; font-weight: 800; }
+/* the graffiti lettering (Sedgwick Ave Display, SIL Open Font License: fonts/OFL-sedgwick-ave-display.txt) */
+@font-face { font-family: "Graff"; src: url(../fonts/sedgwick-ave-display.ttf) format("truetype"); font-display: swap; }
+h1 { margin: 0; font-size: 34px; letter-spacing: 0.5px; font-weight: 400; font-family: "Graff", "Arial Black", sans-serif; color: #f5c400;
+  -webkit-text-stroke: 1px #000; text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6); transform: rotate(-1.5deg); }
 .sub { margin: 2px 0 16px; color: var(--muted); }
 .small { font-size: 12px; margin: 14px 0 0; }
 .bar { height: 6px; background: #3a3d44; border-radius: 3px; overflow: hidden; }
@@ -65,6 +68,8 @@ kbd { display: inline-block; min-width: 16px; padding: 0 6px; border-radius: 5px
 .keys dt kbd { margin: 1px 0; }
 
 .touch-only { display: none; }
+body.touch #hint { bottom: auto; top: 31%; }   /* (above the thumbs' buttons) */
+body.touch #street { bottom: auto !important; top: 23% !important; }   /* (its inline place: the bottom, under the buttons) */
 body.touch .touch-only { display: block; }
 body.touch .desktop-only { display: none; }
 #touch { position: fixed; inset: 0; pointer-events: none; }
@@ -83,7 +88,7 @@ body.touch .desktop-only { display: none; }
   font: 600 14px system-ui, sans-serif; text-shadow: 0 1px 3px #000; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.85)); }
 #splashbar .sp-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 0 auto 9px; max-width: 980px; }
 #splashstatus { font-size: 15px; letter-spacing: 0.02em; }
-#splashpct { font: 900 26px "Arial Black", system-ui, sans-serif; color: #e8b04a; font-variant-numeric: tabular-nums; }
+#splashpct { font: 400 32px "Graff", "Arial Black", system-ui, sans-serif; color: #e8b04a; font-variant-numeric: tabular-nums; }
 #splashbar .track { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.16); overflow: hidden; max-width: 980px; margin: 0 auto;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); }
 #splashfill { height: 100%; width: 0; border-radius: 5px;
