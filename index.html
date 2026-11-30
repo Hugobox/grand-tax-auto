@@ -3,16 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Grand Tax Auto : Royal City — Montréal en 3D, d'après les données ouvertes</title>
-<meta name="description" content="Toute l'île de Montréal en 3D, reconstruite à partir des données ouvertes : prenez n'importe quelle voiture, faites du taxi, prenez le métro. Gratuit, dans le navigateur.">
-<meta property="og:title" content="Grand Tax Auto : Royal City">
-<meta property="og:description" content="Toute l'île de Montréal en 3D, reconstruite à partir des données ouvertes : prenez n'importe quelle voiture, faites du taxi, prenez le métro. Gratuit, dans le navigateur.">
+<title>Royal City — Montréal en 3D, d'après les données ouvertes</title>
+<meta name="description" content="Toute l'île de Montréal en monde ouvert, rebâtie à partir des données ouvertes : volez une voiture, faites du taxi, échappez à la police ou prenez le métro. Gratuit, dans le navigateur.">
+<meta property="og:title" content="Royal City">
+<meta property="og:description" content="Toute l'île de Montréal en monde ouvert, rebâtie à partir des données ouvertes : volez une voiture, faites du taxi, échappez à la police ou prenez le métro. Gratuit, dans le navigateur.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e1014">
-<link rel="preload" as="image" href="img/splash.webp" media="(orientation: landscape)">
-<link rel="preload" as="image" href="img/splash-tall.webp" media="(orientation: portrait)">
+<meta name="theme-color" content="#0d0f13">
+<link rel="preload" as="image" href="img/shots/h_heli.webp">
 <script>
   // the language: ?lang=, then the visitor's earlier choice, then French
   (function () {
@@ -24,77 +23,110 @@
   })();
 </script>
 <style>
+  /* the game's own lettering: Sedgwick Ave Display (OFL), the HUD's graffiti */
+  @font-face { font-family: "Graff"; src: url(fonts/sedgwick-ave-display.ttf) format("truetype"); font-display: swap; }
   :root {
-    --bg: #0e1014; --bg2: #161a21; --card: #1c212a; --line: #2c333f;
-    --fg: #f4f1ea; --muted: #a9b0bc; --accent: #ff8a3d; --accent2: #ffc35a; --blue: #3d8bff;
-    --radius: 14px; --gutter: max(16px, env(safe-area-inset-left));
+    --bg: #0d0f13; --bg2: #14171d; --card: #1a1e26; --line: #2a303b;
+    --fg: #f5f2ea; --muted: #a7aebb; --yellow: #f5c400; --orange: #ff7a2f; --blue: #3d8bff; --red: #ff4d5a;
+    --radius: 16px; --gutter: max(16px, env(safe-area-inset-left));
+    --dots: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.4px) 0 0 / 7px 7px;   /* the game's halftone */
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
   html.en body [lang="fr"], html.fr body [lang="en"] { display: none !important; }
-  a { color: var(--accent2); }
+  a { color: var(--yellow); }
   a:hover { color: var(--fg); }
   img { max-width: 100%; display: block; }
   kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 5px; border: 1px solid #3b4350; border-bottom-width: 2px;
-    background: #262c36; color: var(--fg); font: 600 12px/18px ui-monospace, Consolas, monospace; text-align: center; white-space: nowrap; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--gutter); }
+    background: #242a34; color: var(--fg); font: 600 12px/18px ui-monospace, Consolas, monospace; text-align: center; white-space: nowrap; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 var(--gutter); }
+  .graff { font-family: "Graff", "Arial Black", sans-serif; font-weight: 400; letter-spacing: .5px; }
 
   /* top bar */
-  .top { position: sticky; top: 0; z-index: 10; background: rgba(14, 16, 20, .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,.06); }
-  .top .wrap { display: flex; align-items: center; gap: 12px; height: 56px; }
-  .brand { font-weight: 900; letter-spacing: .2px; text-decoration: none; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .brand span { color: var(--accent); }
-  .top nav { display: flex; gap: 18px; margin-left: auto; font-size: 14px; }
+  .top { position: sticky; top: 0; z-index: 10; background: rgba(13, 15, 19, .8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,.06); }
+  .top .wrap { display: flex; align-items: center; gap: 14px; height: 58px; }
+  .brand { font-size: 26px; line-height: 1; text-decoration: none; color: var(--yellow); white-space: nowrap; -webkit-text-stroke: .6px #000; text-shadow: 2px 2px 0 rgba(0,0,0,.6); transform: rotate(-2deg); }
+  .top nav { display: flex; gap: 20px; margin-left: auto; font-size: 14px; }
   .top nav a { color: var(--muted); text-decoration: none; }
   .top nav a:hover { color: var(--fg); }
   .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
   .lang button { border: 0; background: none; color: var(--muted); font: 700 12px/1 system-ui, sans-serif; padding: 7px 10px; cursor: pointer; }
   html.fr .lang [data-lang="fr"], html.en .lang [data-lang="en"] { background: var(--fg); color: var(--bg); }
-  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 999px; background: var(--accent); color: #1a0d03;
-    font-weight: 800; font-size: 18px; text-decoration: none; letter-spacing: .2px; box-shadow: 0 6px 30px rgba(255, 138, 61, .35); transition: transform .12s, box-shadow .12s, background .12s; }
-  .btn:hover { color: #1a0d03; background: #ff9c58; transform: translateY(-1px); box-shadow: 0 10px 36px rgba(255, 138, 61, .5); }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 28px; border-radius: 999px; background: var(--yellow); color: #151005;
+    font-weight: 900; font-size: 18px; text-decoration: none; letter-spacing: .2px; box-shadow: 0 6px 0 #a88600, 0 10px 30px rgba(245, 196, 0, .3);
+    transition: transform .12s, box-shadow .12s; }
+  .btn:hover { color: #151005; transform: translateY(-2px); box-shadow: 0 8px 0 #a88600, 0 14px 34px rgba(245, 196, 0, .4); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #a88600; }
   .btn svg { width: 18px; height: 18px; }
-  .btn.small { padding: 8px 16px; font-size: 14px; box-shadow: none; flex: none; }
+  .btn.small { padding: 8px 16px; font-size: 14px; box-shadow: 0 3px 0 #a88600; flex: none; }
 
-  /* hero: the poster, whole, then the call to play */
-  /* the poster whole (any shape) over a blurred copy of itself */
-  .hero { position: relative; background: #000; overflow: hidden; display: flex; justify-content: center; }
-  .hero .bg { position: absolute; inset: -40px; background: url("img/splash.webp") center / cover; filter: blur(28px) brightness(0.45); }
-  @media (orientation: portrait) { .hero .bg { background-image: url("img/splash-tall.webp"); } }   /* a phone: the tall poster */
-  .hero .poster { position: relative; display: block; width: auto; max-width: 100%; height: calc(100vh - 56px); max-height: 1100px; object-fit: contain; }
-  .hero .fade { position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
-  .pitch { position: relative; text-align: center; padding: 8px var(--gutter) 56px; margin-top: -40px; }
-  .pitch h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .pitch .tag { font-size: clamp(20px, 3.2vw, 30px); font-weight: 800; margin: 0 auto 22px; max-width: 760px; line-height: 1.25; text-wrap: balance; }
-  .pitch .meta { color: var(--muted); font-size: 14px; margin: 16px 0 0; }
-  .pitch .meta b { color: var(--fg); font-weight: 600; }
+  /* hero: the city from the helicopter, the title over it */
+  .hero { position: relative; min-height: min(88vh, 900px); display: grid; align-items: end; overflow: hidden; background: #000; }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 22% 45%; }   /* (the helicopter right of the title) */
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(180deg, rgba(13,15,19,.15) 0%, rgba(13,15,19,0) 35%, rgba(13,15,19,.75) 72%, var(--bg) 100%), var(--dots); }
+  .hero .wrap { position: relative; z-index: 2; padding-top: 120px; padding-bottom: 56px; width: 100%; }
+  .hero h1 { margin: 0; font-size: clamp(64px, 12vw, 150px); line-height: .9; color: var(--yellow);
+    -webkit-text-stroke: 2px #000; text-shadow: 6px 6px 0 #000, 0 0 40px rgba(0,0,0,.5); transform: rotate(-3deg); transform-origin: left bottom; }
+  .hero .tag { font-size: clamp(20px, 2.6vw, 28px); font-weight: 800; max-width: 760px; line-height: 1.25; margin: 26px 0 26px; text-wrap: balance; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+  .hero .meta { color: #d0d5de; font-size: 14px; margin: 18px 0 0; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+  .hero .meta b { color: var(--fg); }
+  .hero .cap { position: absolute; right: var(--gutter); bottom: 18px; z-index: 2; font-size: 12px; color: rgba(255,255,255,.6); }
 
-  section { padding: 72px 0; }
+  section { padding: 80px 0; }
   section + section { border-top: 1px solid rgba(255,255,255,.05); }
-  h2 { font-size: clamp(26px, 4vw, 38px); font-weight: 900; line-height: 1.1; margin: 0 0 12px; letter-spacing: -.3px; text-wrap: balance; }
-  h2 em { font-style: normal; color: var(--accent); }
-  .lead { color: var(--muted); font-size: 18px; max-width: 720px; margin: 0 0 36px; }
+  h2 { font-size: clamp(28px, 4.4vw, 44px); font-weight: 900; line-height: 1.08; margin: 0 0 12px; letter-spacing: -.4px; text-wrap: balance; }
+  h2 .graff { color: var(--yellow); font-size: 1.12em; display: inline-block; transform: rotate(-2deg); -webkit-text-stroke: .5px #000; }
+  .lead { color: var(--muted); font-size: 18px; max-width: 760px; margin: 0 0 36px; }
   h3 { margin: 0 0 6px; font-size: 18px; }
 
   /* the numbers */
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 40px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
   .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
-  .stat b { display: block; font-size: 34px; font-weight: 900; line-height: 1; color: var(--accent2); font-variant-numeric: tabular-nums; }
+  .stat b { display: block; font-size: 36px; font-weight: 900; line-height: 1; color: var(--yellow); font-variant-numeric: tabular-nums; }
   .stat span { color: var(--muted); font-size: 14px; }
 
-  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .feature { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
-  .feature .ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 138, 61, .12); color: var(--accent); margin-bottom: 14px; }
-  .feature .ico svg { width: 22px; height: 22px; }
-  .feature p { margin: 0; color: var(--muted); font-size: 15px; }
+  /* screenshots: a carousel (on by itself every few seconds; arrows, dots, a swipe, the keyboard) */
+  .carousel { position: relative; border-radius: var(--radius); overflow: hidden; background: #000; border: 1px solid var(--line); outline: none; }
+  .carousel:focus-visible { box-shadow: 0 0 0 3px var(--yellow); }
+  .carousel .track { display: flex; transition: transform .6s cubic-bezier(.22, .7, .2, 1); touch-action: pan-y; }
+  .carousel .slide { position: relative; flex: 0 0 100%; margin: 0; }
+  .carousel img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+  .carousel figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 24px 54px; font-size: clamp(15px, 2vw, 20px); font-weight: 800;
+    background: linear-gradient(transparent, rgba(0,0,0,.8)); text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  .carousel .nav { position: absolute; top: 50%; translate: 0 -50%; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(13,15,19,.6); color: var(--fg); display: grid; place-items: center; backdrop-filter: blur(6px); transition: background .15s; }
+  .carousel .nav:hover { background: var(--yellow); color: #151005; }
+  .carousel .nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .carousel .prev { left: 14px; } .carousel .next { right: 14px; }
+  .carousel .bar { position: absolute; left: 24px; right: 24px; bottom: 18px; display: flex; align-items: center; gap: 12px; }
+  .carousel .dots { display: flex; gap: 6px; flex: 1; }
+  .carousel .dots button { flex: 1; max-width: 54px; height: 5px; padding: 0; border: 0; border-radius: 3px; background: rgba(255,255,255,.3); cursor: pointer; overflow: hidden; position: relative; }
+  .carousel .dots button[aria-selected="true"]::after { content: ""; position: absolute; inset: 0; background: var(--yellow); transform-origin: left; animation: fill var(--dwell, 6s) linear forwards; }
+  .carousel.paused .dots button[aria-selected="true"]::after { animation: none; }
+  @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .carousel .playing { width: 30px; height: 30px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(13,15,19,.6); color: var(--fg); position: relative; }
+  .carousel .playing::before { content: ""; position: absolute; left: 11px; top: 9px; width: 3px; height: 12px; background: currentColor; box-shadow: 6px 0 0 currentColor; }
+  .carousel.paused .playing::before { left: 12px; top: 9px; width: 0; height: 0; background: none; box-shadow: none; border-left: 10px solid currentColor; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
 
-  /* screenshots */
-  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .shots figure { margin: 0; border-radius: var(--radius); overflow: hidden; background: var(--card); border: 1px solid var(--line); }
-  .shots figure:first-child { grid-column: 1 / -1; }
-  .shots img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-  .shots figcaption { padding: 10px 14px; font-size: 14px; color: var(--muted); }
+  /* features */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .feature { position: relative; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; overflow: hidden; }
+  .feature::after { content: ""; position: absolute; inset: 0; background: var(--dots); opacity: .5; pointer-events: none; }
+  .feature .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 14px; color: #151005; background: var(--yellow); }
+  .feature.cop .ico { background: var(--blue); color: #fff; }
+  .feature.hot .ico { background: var(--orange); }
+  .feature .ico svg { width: 22px; height: 22px; }
+  .feature p { margin: 0; color: var(--muted); font-size: 15px; position: relative; z-index: 1; }
+  .feature h3 { position: relative; z-index: 1; }
+
+  /* the wanted level */
+  .wanted { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 18px; }
+  .star { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .star .s { color: var(--yellow); letter-spacing: 2px; font-size: 18px; line-height: 1; }
+  .star .s i { color: #3a404c; font-style: normal; }
+  .star p { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
 
   /* controls */
   .controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
@@ -110,38 +142,44 @@
   .sources .box p { margin: 0; color: var(--muted); }
   .sources .box p + p { margin-top: 8px; }
   .sources .box.wide { grid-column: 1 / -1; }
-  .cta { text-align: center; padding: 80px var(--gutter); background: radial-gradient(ellipse at 50% 120%, rgba(255, 138, 61, .22), transparent 60%); }
-  .cta h2 { margin-bottom: 22px; }
+  .cta { text-align: center; padding: 96px var(--gutter); background: radial-gradient(ellipse at 50% 120%, rgba(245, 196, 0, .18), transparent 60%), var(--dots); }
+  .cta h2 { margin-bottom: 26px; }
+  .cta h2 .graff { font-size: clamp(48px, 8vw, 88px); }
   footer { border-top: 1px solid rgba(255,255,255,.06); padding: 28px 0 40px; color: var(--muted); font-size: 13px; }
   footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
-  footer p { margin: 0; max-width: 680px; }
+  footer p { margin: 0; max-width: 700px; }
 
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
     .top nav { display: none; }
     .lang { margin-left: auto; }
     .stats { grid-template-columns: repeat(2, 1fr); }
     .features { grid-template-columns: 1fr 1fr; }
+    .wanted { grid-template-columns: 1fr 1fr; }
+    .carousel .nav { width: 40px; height: 40px; }
   }
   @media (max-width: 600px) {
-    section { padding: 52px 0; }
-    .features, .shots, .controls, .sources { grid-template-columns: 1fr; }
-    .shots figure:first-child { grid-column: auto; }
-    .hero .poster { height: auto; max-height: 85vh; }
-    .pitch { margin-top: -24px; }
+    section { padding: 56px 0; }
+    .features, .controls, .sources, .wanted { grid-template-columns: 1fr; }
+    .carousel .nav { display: none; }
+    .carousel figcaption { padding: 40px 16px 40px; }
+    .carousel .bar { left: 16px; right: 16px; bottom: 12px; }
+    .hero { min-height: 78vh; }
+    .hero .cap { display: none; }
     .top .btn.small { display: none; }
-    .stat b { font-size: 28px; }
+    .stat b { font-size: 30px; }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .carousel .track { transition: none; } }
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#">Grand Tax Auto : <span>Royal City</span></a>
+    <a class="brand graff" href="#">Royal City</a>
     <nav>
-      <a href="#ile"><span lang="fr">Le jeu</span><span lang="en">The game</span></a>
+      <a href="#ile"><span lang="fr">L'île</span><span lang="en">The island</span></a>
       <a href="#images"><span lang="fr">Images</span><span lang="en">Screenshots</span></a>
+      <a href="#jeu"><span lang="fr">Le jeu</span><span lang="en">The game</span></a>
       <a href="#commandes"><span lang="fr">Commandes</span><span lang="en">Controls</span></a>
       <a href="#donnees"><span lang="fr">Données</span><span lang="en">Data</span></a>
     </nav>
@@ -155,35 +193,31 @@
 
 <main>
 <div class="hero">
-  <div class="bg"></div>
-  <picture>
-    <source media="(orientation: portrait)" srcset="img/splash-tall.webp" width="768" height="1376">
-    <img class="poster" src="img/splash.webp" alt="Grand Tax Auto : Royal City" width="1376" height="768" fetchpriority="high">
-  </picture>
-  <div class="fade"></div>
-</div>
-<div class="pitch">
-  <h1>Grand Tax Auto : Royal City</h1>
-  <p class="tag">
-    <span lang="fr">Toute l'île de Montréal en 3D, reconstruite à partir des données ouvertes. Prenez n'importe quelle voiture, faites du taxi, prenez le métro.</span>
-    <span lang="en">The whole island of Montréal in 3D, rebuilt from open data. Take any car, drive a cab, ride the metro.</span>
-  </p>
-  <a class="btn" href="play.html">
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
-    <span lang="fr">Jouer maintenant</span><span lang="en">Play now</span>
-  </a>
-  <p class="meta">
-    <span lang="fr"><b>Gratuit</b>, dans le navigateur, sans installation ni compte · clavier et souris recommandés</span>
-    <span lang="en"><b>Free</b>, in your browser, no install, no account · keyboard and mouse recommended · in French</span>
-  </p>
+  <img src="img/shots/h_heli.webp" alt="" fetchpriority="high">
+  <div class="wrap">
+    <h1 class="graff">Royal City</h1>
+    <p class="tag">
+      <span lang="fr">Toute l'île de Montréal en monde ouvert, rebâtie à partir des données ouvertes. Volez une voiture, faites du taxi, échappez à la police ou prenez simplement le métro.</span>
+      <span lang="en">The whole island of Montréal as an open world, rebuilt from open data. Steal a car, drive a cab, outrun the police, or just take the metro.</span>
+    </p>
+    <a class="btn" href="play.html">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
+      <span lang="fr">Jouer maintenant</span><span lang="en">Play now</span>
+    </a>
+    <p class="meta">
+      <span lang="fr"><b>Gratuit</b>, dans le navigateur, sans installation ni compte · clavier et souris recommandés</span>
+      <span lang="en"><b>Free</b>, in your browser, no install, no account · keyboard and mouse recommended · in French</span>
+    </p>
+  </div>
+  <p class="cap"><span lang="fr">Dans le jeu : au-dessus du Quartier des spectacles</span><span lang="en">In the game: over the Quartier des spectacles</span></p>
 </div>
 
 <section id="ile">
   <div class="wrap">
-    <h2><span lang="fr">Une île entière, <em>à l'échelle</em></span><span lang="en">A whole island, <em>to scale</em></span></h2>
+    <h2><span lang="fr">Une île entière, <span class="graff">à l'échelle</span></span><span lang="en">A whole island, <span class="graff">to scale</span></span></h2>
     <p class="lead">
-      <span lang="fr">Chaque bâtiment, rue, pont et arbre vient des relevés de la Ville de Montréal, d'OpenStreetMap et de la STM. L'île se charge autour de vous au fil de vos déplacements, du Vieux-Port au Stade olympique et jusqu'au bout de l'île.</span>
-      <span lang="en">Every building, street, bridge and tree comes from City of Montréal surveys, OpenStreetMap and the STM. The island streams in around you as you move, from the Old Port to the Olympic Stadium and out to the far end of the island.</span>
+      <span lang="fr">Chaque bâtiment, rue, pont et arbre vient des relevés de la Ville de Montréal, d'OpenStreetMap et de la STM. L'île se charge autour de vous au fil de vos déplacements : du Vieux-Port au Stade olympique, du mont Royal jusqu'au bout de l'île.</span>
+      <span lang="en">Every building, street, bridge and tree comes from City of Montréal surveys, OpenStreetMap and the STM. The island streams in around you as you move: from the Old Port to the Olympic Stadium, from Mount Royal out to the far end of the island.</span>
     </p>
     <div class="stats">
       <div class="stat"><b>684</b><span lang="fr">tuiles de 1 km²</span><span lang="en">1 km² tiles</span></div>
@@ -191,50 +225,91 @@
       <div class="stat"><b>10</b><span lang="fr">stations de radio</span><span lang="en">radio stations</span></div>
       <div class="stat"><b>0 $</b><span lang="fr">pas de pub, pas de compte</span><span lang="en">no ads, no account</span></div>
     </div>
-    <div class="features">
-      <div class="feature">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M6 17l1.5-5h9L18 17M7.5 12l1.5-4h6l1.5 4"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg></div>
-        <h3><span lang="fr">Toutes les voitures</span><span lang="en">Every car</span></h3>
-        <p><span lang="fr">Garée, dans la circulation ou laissée plus tôt : <kbd>V</kbd> et elle est à vous. Turbo, frein à main, bosses et sauts.</span><span lang="en">Parked, in traffic or left behind earlier: press <kbd>V</kbd> and it's yours. Boost, handbrake, bumps and jumps.</span></p>
-      </div>
-      <div class="feature">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M5 6h14l-1 5H6L5 6zM6 11v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6"/><path d="M9 15h6"/></svg></div>
-        <h3><span lang="fr">Taxi, livraisons, autobus</span><span lang="en">Taxi, deliveries, buses</span></h3>
-        <p><span lang="fr">Les gens hèlent sur le trottoir, les restaurants attendent leurs livreurs, les autobus cherchent un chauffeur. L'argent paie le garage et les amendes.</span><span lang="en">People hail you from the sidewalk, restaurants need couriers, buses need a driver. The money pays for repairs and fines.</span></p>
-      </div>
-      <div class="feature">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7.5 16V8l4.5 6 4.5-6v8"/></svg></div>
-        <h3><span lang="fr">Le métro et la STM</span><span lang="en">Metro and STM buses</span></h3>
-        <p><span lang="fr">Un panneau à chacune des 131 entrées, le plan du réseau, les correspondances. Les autobus suivent leurs vrais trajets et s'arrêtent aux vrais arrêts.</span><span lang="en">A sign at each of the 131 entrances, the network map, transfers. Buses follow their real routes and stop at the real stops.</span></p>
-      </div>
-      <div class="feature">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M12 6v3"/><path d="M6 13a6 4 0 0 0 12 0 6 4 0 0 0-12 0z"/><path d="M18 13h3M9 19l-1 2M15 19l1 2"/></svg></div>
-        <h3><span lang="fr">Hélicoptère et vol libre</span><span lang="en">Helicopter and free flight</span></h3>
-        <p><span lang="fr">Décollez d'un héliport pour survoler le mont Royal, ou passez en mode fantôme. La carte (<kbd>M</kbd>) vous dépose n'importe où.</span><span lang="en">Take off from a helipad over Mount Royal, or switch to ghost mode. The map (<kbd>M</kbd>) drops you anywhere.</span></p>
-      </div>
-      <div class="feature">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></div>
-        <h3><span lang="fr">Jour, nuit, été, hiver</span><span lang="en">Day, night, summer, winter</span></h3>
-        <p><span lang="fr">Feux de circulation, lampadaires, la croix du mont Royal illuminée, la neige et les souffleuses.</span><span lang="en">Traffic lights, street lamps, the illuminated cross on Mount Royal, snow and snowplows.</span></p>
-      </div>
-      <div class="feature">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a10 10 0 0 1 16 0M7 12.5a6 6 0 0 1 10 0"/><circle cx="12" cy="16" r="1.5"/><path d="M12 17.5V21"/></svg></div>
-        <h3><span lang="fr">Une ville qui vit</span><span lang="en">A living city</span></h3>
-        <p><span lang="fr">Piétons à qui parler, cyclistes, police et sirènes, photo radar, 10 radios générées pour le jeu (<kbd>Q</kbd> pour changer).</span><span lang="en">Pedestrians to talk to, cyclists, police and sirens, speed cameras, 10 radio stations made for the game (<kbd>Q</kbd> to switch).</span></p>
-      </div>
-    </div>
   </div>
 </section>
 
 <section id="images">
   <div class="wrap">
-    <h2><span lang="fr">Dans le jeu</span><span lang="en">In the game</span></h2>
+    <h2><span lang="fr">Dans le <span class="graff">jeu</span></span><span lang="en">In the <span class="graff">game</span></span></h2>
     <p class="lead"><span lang="fr">Images captées dans le jeu, sans retouche.</span><span lang="en">Captured in the game, unedited.</span></p>
-    <div class="shots">
-      <figure><img src="img/shots/a_heli.webp" alt="En hélicoptère au-dessus du mont Royal, au coucher du soleil" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">En hélicoptère au-dessus du mont Royal, au coucher du soleil</span><span lang="en">By helicopter over Mount Royal, at sunset</span></figcaption></figure>
-      <figure><img src="img/shots/c_winter.webp" alt="L'hiver au centre-ville" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">L'hiver au centre-ville</span><span lang="en">Winter downtown</span></figcaption></figure>
-      <figure><img src="img/shots/d_night.webp" alt="Le centre-ville la nuit" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Le centre-ville la nuit</span><span lang="en">Downtown at night</span></figcaption></figure>
-      <figure><img src="img/shots/e_port.webp" alt="Le Vieux-Port" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Le Vieux-Port</span><span lang="en">The Old Port</span></figcaption></figure>
+    <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Images du jeu / Screenshots" tabindex="0">
+      <div class="track">
+        <figure class="slide"><img src="img/shots/r_riot.webp" alt="Quatre étoiles : l'escouade antiémeute vous encercle" width="1600" height="900"><figcaption><span lang="fr">Quatre étoiles : l'escouade antiémeute vous encercle</span><span lang="en">Four stars: the riot squad closes in</span></figcaption></figure>
+        <figure class="slide"><img src="img/shots/p_police.webp" alt="Les agents dégainent derrière leurs voitures" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Les agents dégainent derrière leurs voitures</span><span lang="en">Officers draw their guns behind their cars</span></figcaption></figure>
+        <figure class="slide"><img src="img/shots/t_taser.webp" alt="Trois étoiles : le taser" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Trois étoiles : le taser</span><span lang="en">Three stars: the taser</span></figcaption></figure>
+        <figure class="slide"><img src="img/shots/f_fire.webp" alt="Les pompiers à l'œuvre" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Les pompiers à l'œuvre</span><span lang="en">Firefighters at work</span></figcaption></figure>
+        <figure class="slide"><img src="img/shots/b_bus.webp" alt="Les autobus de la STM sur leurs vrais trajets" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Les autobus de la STM sur leurs vrais trajets</span><span lang="en">STM buses on their real routes</span></figcaption></figure>
+        <figure class="slide"><img src="img/shots/v_bike.webp" alt="Les pistes cyclables et leurs cyclistes" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Les pistes cyclables et leurs cyclistes</span><span lang="en">The bike paths and their cyclists</span></figcaption></figure>
+        <figure class="slide"><img src="img/shots/c_winter.webp" alt="L'hiver au centre-ville" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">L'hiver au centre-ville</span><span lang="en">Winter downtown</span></figcaption></figure>
+        <figure class="slide"><img src="img/shots/d_night.webp" alt="Une nuit de pluie au centre-ville" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Une nuit de pluie au centre-ville</span><span lang="en">A rainy night downtown</span></figcaption></figure>
+      </div>
+      <button class="nav prev" type="button" aria-label="Précédente / Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="nav next" type="button" aria-label="Suivante / Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="bar"><div class="dots" role="tablist"></div><button class="playing" type="button" aria-label="Pause / Lecture"></button></div>
+    </div>
+  </div>
+</section>
+
+<section id="jeu">
+  <div class="wrap">
+    <h2><span lang="fr">Une ville <span class="graff">qui vit</span></span><span lang="en">A city <span class="graff">that lives</span></span></h2>
+    <p class="lead"><span lang="fr">Piétons, cyclistes, autobus, circulation : chacun a quelqu'un au volant ou sur la selle. À vous de choisir si vous les respectez.</span><span lang="en">Pedestrians, cyclists, buses, traffic: every one of them has someone at the wheel or on the saddle. Up to you whether you respect them.</span></p>
+    <div class="features">
+      <div class="feature hot">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M6 17l1.5-5h9L18 17M7.5 12l1.5-4h6l1.5 4"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg></div>
+        <h3><span lang="fr">N'importe quelle voiture</span><span lang="en">Any car</span></h3>
+        <p><span lang="fr">Garée, dans la circulation ou laissée plus tôt : <kbd>V</kbd> et elle est à vous. Chacune a son nom et sa couleur, se cabosse, et la circulation s'arrête, klaxonne ou vous contourne.</span><span lang="en">Parked, in traffic or left behind earlier: press <kbd>V</kbd> and it's yours. Each has its name and colour, gets dented, and the traffic stops, honks or drives round you.</span></p>
+      </div>
+      <div class="feature">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9l2 8M9 6h3"/></svg></div>
+        <h3><span lang="fr">BIXI et pistes cyclables</span><span lang="en">BIXI and bike paths</span></h3>
+        <p><span lang="fr">Louez un BIXI à une station, roulez sur les vraies pistes cyclables, ou faites tomber un cycliste et partez avec son vélo. Attention aux chutes.</span><span lang="en">Rent a BIXI at a station, ride the real bike paths, or knock a cyclist off and take their bike. Mind the crashes.</span></p>
+      </div>
+      <div class="feature">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7.5 16V8l4.5 6 4.5-6v8"/></svg></div>
+        <h3><span lang="fr">Le métro et la STM</span><span lang="en">Metro and STM buses</span></h3>
+        <p><span lang="fr">Un panneau à chacune des 131 entrées du métro, le plan, les correspondances. Les autobus suivent leurs vrais trajets et s'arrêtent aux vrais arrêts.</span><span lang="en">A sign at each of the 131 metro entrances, the map, the transfers. Buses follow their real routes and stop at the real stops.</span></p>
+      </div>
+      <div class="feature">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M5 6h14l-1 5H6L5 6zM6 11v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6"/><path d="M9 15h6"/></svg></div>
+        <h3><span lang="fr">Gagner sa vie</span><span lang="en">Making a living</span></h3>
+        <p><span lang="fr">Taxi, livraisons de restaurant, quarts de travail d'autobus, tournées des éboueurs, déneigement l'hiver, lave-vitres aux feux rouges. L'argent paie le garage, les repas et les amendes.</span><span lang="en">Taxi fares, restaurant deliveries, bus shifts, garbage runs, snow clearing in winter, washing windshields at red lights. The money pays for repairs, meals and fines.</span></p>
+      </div>
+      <div class="feature">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/><path d="M17 3l2 2M19 9h2"/></svg></div>
+        <h3><span lang="fr">Les gens</span><span lang="en">The people</span></h3>
+        <p><span lang="fr">Parlez aux passants (<kbd>H</kbd>) : un conseil, le chemin du métro, quelques dollars. Ils répondent avec des gestes, se défendent si on les bouscule, dansent aux tam-tams le dimanche.</span><span lang="en">Talk to passers-by (<kbd>H</kbd>): a tip, the way to the metro, a few dollars. They answer with gestures, fight back if shoved, and dance at the Sunday tam-tams.</span></p>
+      </div>
+      <div class="feature">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M12 6v3"/><path d="M6 13a6 4 0 0 0 12 0 6 4 0 0 0-12 0z"/><path d="M18 13h3M9 19l-1 2M15 19l1 2"/></svg></div>
+        <h3><span lang="fr">Hélicoptère et avion</span><span lang="en">Helicopter and plane</span></h3>
+        <p><span lang="fr">Décollez d'un héliport pour survoler le centre-ville, ou du bout de la piste à Trudeau. La carte (<kbd>M</kbd>) vous dépose n'importe où.</span><span lang="en">Take off from a helipad over downtown, or from the end of the runway at Trudeau. The map (<kbd>M</kbd>) drops you anywhere.</span></p>
+      </div>
+      <div class="feature">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></div>
+        <h3><span lang="fr">Jour, nuit, pluie, neige</span><span lang="en">Day, night, rain, snow</span></h3>
+        <p><span lang="fr">L'heure avance, la croix du mont Royal s'allume, la pluie mouille les rues, l'hiver amène la neige et les souffleuses.</span><span lang="en">Time passes, the cross on Mount Royal lights up, rain wets the streets, winter brings snow and the snow blowers.</span></p>
+      </div>
+      <div class="feature">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l6-6M14 4l6 6-8 8-6-6z"/><circle cx="17" cy="7" r="1"/></svg></div>
+        <h3><span lang="fr">Style bande dessinée</span><span lang="en">Comic-book style</span></h3>
+        <p><span lang="fr">Contours à l'encre, trames de points, ou rendu réaliste et croquis : au choix dans les réglages. Le HUD est tagué à la bombe.</span><span lang="en">Inked outlines and halftone dots, or a realistic or sketch look: your pick in the settings. The HUD is spray-painted.</span></p>
+      </div>
+      <div class="feature">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a10 10 0 0 1 16 0M7 12.5a6 6 0 0 1 10 0"/><circle cx="12" cy="16" r="1.5"/><path d="M12 17.5V21"/></svg></div>
+        <h3><span lang="fr">Dix radios</span><span lang="en">Ten radio stations</span></h3>
+        <p><span lang="fr">Dix stations générées pour le jeu (<kbd>Q</kbd> pour changer), des moteurs qui passent, des pas différents sur l'asphalte, le gazon ou la neige.</span><span lang="en">Ten stations made for the game (<kbd>Q</kbd> to switch), passing engines, footsteps that sound different on asphalt, grass or snow.</span></p>
+      </div>
+    </div>
+
+    <h2 style="margin-top:72px"><span lang="fr">Et quand ça <span class="graff">dérape</span></span><span lang="en">And when it all <span class="graff">goes wrong</span></span></h2>
+    <p class="lead"><span lang="fr">Chaque délit se voit. Les étoiles montent, les patrouilles arrivent, et plus il y en a, moins la police est patiente.</span><span lang="en">Every crime is seen. The stars go up, the patrols arrive, and the more stars, the less patient the police.</span></p>
+    <div class="wanted">
+      <div class="star"><div class="s">★<i>★★★★</i></div><p><span lang="fr">Une patrouille vous cherche ; à pied, l'agent vous court après.</span><span lang="en">A patrol car looks for you; on foot, the officer runs after you.</span></p></div>
+      <div class="star"><div class="s">★★<i>★★★</i></div><p><span lang="fr">Deux voitures ; les passants refusent de vous parler.</span><span lang="en">Two cars; passers-by won't talk to you.</span></p></div>
+      <div class="star"><div class="s">★★★<i>★★</i></div><p><span lang="fr">Les agents sortent le taser : à terre, ils vous menottent.</span><span lang="en">Officers draw their tasers: once you're down, they cuff you.</span></p></div>
+      <div class="star"><div class="s">★★★★<i>★</i></div><p><span lang="fr">Les pistolets, l'hélicoptère, et l'escouade antiémeute qui vous encercle.</span><span lang="en">Pistols, the helicopter, and a riot squad that surrounds you.</span></p></div>
+      <div class="star"><div class="s">★★★★★</div><p><span lang="fr">Tout ça à la fois. Un garage peut repeindre votre voiture (<kbd>P</kbd>).</span><span lang="en">All of it at once. A garage can repaint your car (<kbd>P</kbd>).</span></p></div>
     </div>
   </div>
 </section>
@@ -248,14 +323,12 @@
         <h3><span lang="fr">À pied</span><span lang="en">On foot</span></h3>
         <dl>
           <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd><span lang="fr">marcher (ou les flèches)</span><span lang="en">walk (or arrow keys)</span></dd>
-          <dt><kbd>Maj</kbd> <kbd>Espace</kbd></dt><dd><span lang="fr">courir, sauter</span><span lang="en">run, jump (<kbd>Shift</kbd>, <kbd>Space</kbd>)</span></dd>
-          <dt><kbd>V</kbd></dt><dd><span lang="fr">prendre la voiture la plus proche, l'hélicoptère, l'autobus, le métro ou un BIXI</span><span lang="en">take the nearest car, helicopter, bus, metro or a BIXI bike</span></dd>
-          <dt><kbd>C</kbd> <kbd>X</kbd></dt><dd><span lang="fr">vue : yeux ou 3e personne ; vue de haut (aussi en voiture)</span><span lang="en">view: first or third person; top-down view (driving too)</span></dd>
-          <dt><kbd>P</kbd></dt><dd><span lang="fr">pêcher (près d'un panneau PÊCHE)</span><span lang="en">fish (by a PÊCHE sign)</span></dd>
-          <dt><kbd>V</kbd></dt><dd><span lang="fr">manger, à la porte d’un dépanneur, d’une épicerie ou d’un restaurant : la santé revient</span><span lang="en">eat, at the door of a dépanneur, an épicerie or a restaurant: health back</span></dd>
-          <dt><kbd>V</kbd></dt><dd><span lang="fr">s’entraîner, à la porte d’un GYM : plus d’endurance</span><span lang="en">work out, at the door of a GYM: more stamina</span></dd>
+          <dt><kbd>Maj</kbd> <kbd>Espace</kbd></dt><dd><span lang="fr">courir ; sauter, ou grimper sur un muret</span><span lang="en">run; jump, or climb onto a ledge (<kbd>Shift</kbd>, <kbd>Space</kbd>)</span></dd>
+          <dt><span lang="fr">Clic</span><span lang="en">Click</span></dt><dd><span lang="fr">coup de poing (clic droit : crochet)</span><span lang="en">punch (right click: hook)</span></dd>
+          <dt><kbd>V</kbd></dt><dd><span lang="fr">prendre une voiture, l'hélicoptère, l'autobus, le métro, un BIXI ou le vélo d'un cycliste tombé ; manger ou s'entraîner à la bonne porte</span><span lang="en">take a car, the helicopter, the bus, the metro, a BIXI or a fallen cyclist's bike; eat or work out at the right door</span></dd>
           <dt><kbd>H</kbd></dt><dd><span lang="fr">parler à un passant</span><span lang="en">talk to a passer-by</span></dd>
-          <dt><kbd>M</kbd></dt><dd><span lang="fr">carte de l'île : cliquer pour y aller</span><span lang="en">island map: click to go there</span></dd>
+          <dt><kbd>C</kbd> <kbd>X</kbd></dt><dd><span lang="fr">vue : yeux ou 3e personne ; vue de haut</span><span lang="en">view: first or third person; top-down view</span></dd>
+          <dt><kbd>M</kbd> <kbd>P</kbd></dt><dd><span lang="fr">carte de l'île (cliquer pour y aller) ; pêcher près d'un panneau PÊCHE</span><span lang="en">island map (click to go there); fish by a PÊCHE sign</span></dd>
           <dt><kbd>J</kbd> <kbd>F</kbd> <kbd>N</kbd></dt><dd><span lang="fr">jour / nuit, lampe torche, vol libre</span><span lang="en">day / night, flashlight, free flight</span></dd>
         </dl>
       </div>
@@ -266,43 +339,34 @@
           <dt><kbd>A</kbd> <kbd>D</kbd></dt><dd><span lang="fr">volant</span><span lang="en">steer</span></dd>
           <dt><kbd>Espace</kbd> <kbd>Maj</kbd></dt><dd><span lang="fr">frein à main, turbo</span><span lang="en">handbrake, boost (<kbd>Space</kbd>, <kbd>Shift</kbd>)</span></dd>
           <dt><kbd>C</kbd> <kbd>Q</kbd></dt><dd><span lang="fr">vue, station de radio suivante</span><span lang="en">camera, next radio station</span></dd>
-          <dt><kbd>T</kbd></dt><dd><span lang="fr">remorquage d'une voiture hors d'usage</span><span lang="en">tow a wrecked car</span></dd>
-          <dt><kbd>B</kbd></dt><dd><span lang="fr">regarder derrière (maintenir) ; un rétroviseur en haut de l'écran</span><span lang="en">look behind (hold); a rear-view mirror at the top of the screen</span></dd>
+          <dt><kbd>B</kbd></dt><dd><span lang="fr">regarder derrière (maintenir)</span><span lang="en">look behind (hold)</span></dd>
+          <dt><kbd>T</kbd></dt><dd><span lang="fr">remorquer une voiture hors d'usage</span><span lang="en">tow a wrecked car</span></dd>
         </dl>
       </div>
       <div class="box">
-        <h3><span lang="fr">Avion</span><span lang="en">Plane</span></h3>
+        <h3><span lang="fr">À vélo</span><span lang="en">Cycling</span></h3>
         <dl>
-          <dt><kbd>V</kbd></dt><dd><span lang="fr">monter dans le petit avion au bout de la piste (aéroport Trudeau)</span><span lang="en">board the small plane by the runway (Trudeau airport)</span></dd>
-          <dt><kbd>W</kbd> <kbd>S</kbd> · <kbd>A</kbd> <kbd>D</kbd></dt><dd><span lang="fr">gaz · virer</span><span lang="en">throttle · bank</span></dd>
-          <dt><kbd>Espace</kbd> <kbd>C</kbd></dt><dd><span lang="fr">cabrer, piquer (la souris aussi)</span><span lang="en">nose up, nose down (or the mouse)</span></dd>
+          <dt><kbd>W</kbd> <kbd>S</kbd> · <kbd>A</kbd> <kbd>D</kbd></dt><dd><span lang="fr">pédaler, freiner · tourner</span><span lang="en">pedal, brake · steer</span></dd>
+          <dt><kbd>Maj</kbd></dt><dd><span lang="fr">pédaler fort (40 km/h, tant qu'il reste du souffle)</span><span lang="en">pedal hard (40 km/h, while your stamina lasts) (<kbd>Shift</kbd>)</span></dd>
+          <dt><kbd>V</kbd></dt><dd><span lang="fr">descendre ; à une station : rendre le BIXI</span><span lang="en">get off; at a station: return the BIXI</span></dd>
         </dl>
       </div>
       <div class="box">
-        <h3><span lang="fr">Hélicoptère</span><span lang="en">Helicopter</span></h3>
+        <h3><span lang="fr">Hélicoptère · Avion</span><span lang="en">Helicopter · Plane</span></h3>
         <dl>
-          <dt><kbd>Espace</kbd> <kbd>C</kbd></dt><dd><span lang="fr">monter, descendre</span><span lang="en">climb, descend</span></dd>
-          <dt><kbd>W</kbd> <kbd>S</kbd> · <kbd>A</kbd> <kbd>D</kbd></dt><dd><span lang="fr">avancer · tourner</span><span lang="en">forward · turn</span></dd>
-          <dt><kbd>Q</kbd> <kbd>E</kbd> · <kbd>Maj</kbd></dt><dd><span lang="fr">glisser · vite</span><span lang="en">strafe · fast</span></dd>
-        </dl>
-      </div>
-      <div class="box">
-        <h3><span lang="fr">Gagner sa vie</span><span lang="en">Making a living</span></h3>
-        <dl>
-          <dt><span lang="fr">Taxi</span><span lang="en">Taxi</span></dt><dd><span lang="fr">s'arrêter près de qui hèle, le conduire où il dit</span><span lang="en">stop next to someone hailing, drive them where they say</span></dd>
-          <dt><span lang="fr">Livraison</span><span lang="en">Delivery</span></dt><dd><span lang="fr">s'arrêter dans le cercle rouge d'un restaurant</span><span lang="en">stop in a restaurant's red circle</span></dd>
-          <dt><span lang="fr">Autobus</span><span lang="en">Bus</span></dt><dd><span lang="fr"><kbd>B</kbd> à la porte d'un autobus arrêté, puis chaque arrêt</span><span lang="en"><kbd>B</kbd> at a stopped bus's door, then every stop</span></dd>
-          <dt><span lang="fr">Garage</span><span lang="en">Garage</span></dt><dd><span lang="fr">cercle orange : 3 $ par % de dégâts</span><span lang="en">orange circle: $3 per % of damage</span></dd>
+          <dt><kbd>Espace</kbd> <kbd>C</kbd></dt><dd><span lang="fr">monter, descendre (avion : cabrer, piquer)</span><span lang="en">climb, descend (plane: nose up, nose down)</span></dd>
+          <dt><kbd>W</kbd> <kbd>S</kbd> · <kbd>A</kbd> <kbd>D</kbd></dt><dd><span lang="fr">avancer ou gaz · tourner</span><span lang="en">forward or throttle · turn</span></dd>
+          <dt><kbd>Q</kbd> <kbd>E</kbd> · <kbd>Maj</kbd></dt><dd><span lang="fr">glisser · vite (hélicoptère)</span><span lang="en">strafe · fast (helicopter)</span></dd>
         </dl>
       </div>
     </div>
-    <p class="note"><span lang="fr">Sur tablette ou téléphone : joystick à gauche pour marcher, glisser à droite pour regarder. Le jeu est plus confortable sur un ordinateur récent.</span><span lang="en">On a tablet or phone: joystick on the left to walk, drag on the right to look. The game is most comfortable on a recent computer. The in-game text is in French.</span></p>
+    <p class="note"><span lang="fr">Sur tablette ou téléphone : joystick à gauche pour marcher, glisser à droite pour regarder, de préférence à l'horizontale. Le jeu est plus confortable sur un ordinateur récent.</span><span lang="en">On a tablet or phone: joystick on the left to walk, drag on the right to look, best held sideways. The game is most comfortable on a recent computer. The in-game text is in French.</span></p>
   </div>
 </section>
 
 <section id="donnees">
   <div class="wrap">
-    <h2><span lang="fr">Fait avec des <em>données ouvertes</em></span><span lang="en">Built from <em>open data</em></span></h2>
+    <h2><span lang="fr">Fait avec des <span class="graff">données ouvertes</span></span><span lang="en">Built from <span class="graff">open data</span></span></h2>
     <p class="lead"><span lang="fr">Les positions, hauteurs et textures viennent de relevés de 2015 à 2020 et peuvent être inexactes.</span><span lang="en">Positions, heights and textures come from 2015–2020 surveys and may be inaccurate.</span></p>
     <div class="sources">
       <div class="box">
@@ -312,7 +376,7 @@
       </div>
       <div class="box">
         <h3>OpenStreetMap</h3>
-        <p><span lang="fr">Rues, voies ferrées, feux, terrains, plans d'eau, lieux :</span><span lang="en">Streets, railways, traffic lights, sports fields, water bodies, places:</span>
+        <p><span lang="fr">Rues, pistes cyclables, voies ferrées, feux, terrains, plans d'eau, lieux :</span><span lang="en">Streets, bike paths, railways, traffic lights, sports fields, water bodies, places:</span>
           © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"><span lang="fr">les contributeurs d'OpenStreetMap</span><span lang="en">OpenStreetMap contributors</span></a>, ODbL.</p>
       </div>
       <div class="box">
@@ -321,24 +385,24 @@
           <a href="https://www.stm.info/fr/a-propos/developpeurs" target="_blank" rel="noopener"><span lang="fr">données ouvertes de la STM</span><span lang="en">STM open data</span></a>.</p>
       </div>
       <div class="box">
-        <h3><span lang="fr">Véhicules et personnages</span><span lang="en">Vehicles and characters</span></h3>
+        <h3><span lang="fr">Véhicules, personnages, animations</span><span lang="en">Vehicles, characters, animations</span></h3>
         <p><span lang="fr">Modèles 3D par</span><span lang="en">3D models by</span> <a href="https://polyfork.dev" target="_blank" rel="noopener">Polyfork</a>,
-          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
-          <span lang="fr">La liste complète est dans les crédits du jeu.</span><span lang="en">The full list is in the game's credits.</span></p>
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> ;
+          <span lang="fr">animations de la Universal Animation Library de Quaternius (CC0). La liste complète est dans les crédits du jeu.</span><span lang="en">animations from Quaternius' Universal Animation Library (CC0). The full list is in the game's credits.</span></p>
       </div>
 
       <div class="box wide">
         <h3><span lang="fr">Code</span><span lang="en">Code</span></h3>
         <p><span lang="fr">JavaScript sans framework,</span><span lang="en">Plain JavaScript,</span>
           <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>, three-mesh-bvh, meshoptimizer.
-          <span lang="fr">La musique des radios est générée pour le jeu.</span><span lang="en">The radio music is generated for the game.</span> <a href="https://github.com/Hugobox/grand-tax-auto" target="_blank" rel="noopener"><span lang="fr">Code source</span><span lang="en">Source code</span></a>.</p>
+          <span lang="fr">Lettrage : Sedgwick Ave Display (OFL). La musique des radios est générée pour le jeu.</span><span lang="en">Lettering: Sedgwick Ave Display (OFL). The radio music is generated for the game.</span> <a href="https://github.com/Hugobox/grand-tax-auto" target="_blank" rel="noopener"><span lang="fr">Code source</span><span lang="en">Source code</span></a>.</p>
       </div>
     </div>
   </div>
 </section>
 
 <div class="cta">
-  <h2><span lang="fr">La ville vous attend.</span><span lang="en">The city is waiting.</span></h2>
+  <h2><span lang="fr">La ville <span class="graff">vous attend</span></span><span lang="en">The city <span class="graff">is waiting</span></span></h2>
   <a class="btn" href="play.html">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
     <span lang="fr">Jouer maintenant</span><span lang="en">Play now</span>
@@ -348,14 +412,14 @@
 
 <footer>
   <div class="wrap">
-    <p><span lang="fr">Projet personnel non commercial, sans lien avec la Ville de Montréal, la STM, OpenStreetMap ni Rockstar Games.</span><span lang="en">A non-commercial personal project, not affiliated with the City of Montréal, the STM, OpenStreetMap or Rockstar Games.</span></p>
-    <p>Grand Tax Auto : Royal City</p>
+    <p><span lang="fr">Projet personnel non commercial, sans lien avec la Ville de Montréal, la STM ni OpenStreetMap.</span><span lang="en">A non-commercial personal project, not affiliated with the City of Montréal, the STM or OpenStreetMap.</span></p>
+    <p>Royal City</p>
   </div>
 </footer>
 
 <script>
   (function () {
-    var titles = { fr: "Grand Tax Auto : Royal City — Montréal en 3D, d'après les données ouvertes", en: "Grand Tax Auto : Royal City — Montréal in 3D, from open data" };
+    var titles = { fr: "Royal City — Montréal en 3D, d'après les données ouvertes", en: "Royal City — Montréal in 3D, from open data" };
     function set(l) {
       document.documentElement.className = l;
       document.documentElement.lang = l;
@@ -365,6 +429,47 @@
     var buttons = document.querySelectorAll('.lang button');
     for (var i = 0; i < buttons.length; i++) buttons[i].onclick = function () { set(this.getAttribute('data-lang')); };
     set(document.documentElement.className === 'en' ? 'en' : 'fr');
+  })();
+  // the screenshots' carousel: on to the next every DWELL ms (not with reduced motion, nor while hovered, focused or
+  // off screen); arrows, dots, a swipe, the keyboard (left / right) take over; the round button pauses or plays
+  (function () {
+    var c = document.querySelector('.carousel'); if (!c) return;
+    var track = c.querySelector('.track'), slides = c.querySelectorAll('.slide'), dots = c.querySelector('.dots'), n = slides.length;
+    var DWELL = 6000, i = 0, timer = null, user = false, hover = false, seen = true;
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    c.style.setProperty('--dwell', DWELL + 'ms');
+    for (var k = 0; k < n; k++) {
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-label', String(k + 1));
+      b.onclick = (function (k) { return function () { go(k); }; })(k); dots.appendChild(b);
+    }
+    function go(k) {
+      i = (k + n) % n;
+      track.style.transform = 'translateX(' + (-100 * i) + '%)';
+      for (var j = 0; j < n; j++) { dots.children[j].setAttribute('aria-selected', j === i ? 'true' : 'false'); slides[j].setAttribute('aria-hidden', j === i ? 'false' : 'true'); }
+      var a = dots.children[i]; a.style.animation = 'none'; void a.offsetWidth; a.style.animation = '';   // (its bar fills again)
+      schedule();
+    }
+    function schedule() {
+      clearTimeout(timer);
+      var on = !still && !user && !hover && seen && !document.hidden;
+      c.classList.toggle('paused', !on);
+      if (on) timer = setTimeout(function () { go(i + 1); }, DWELL);
+    }
+    c.querySelector('.prev').onclick = function () { go(i - 1); };
+    c.querySelector('.next').onclick = function () { go(i + 1); };
+    c.querySelector('.playing').onclick = function () { user = !user; still = false; schedule(); };
+    c.addEventListener('mouseenter', function () { hover = true; schedule(); });
+    c.addEventListener('mouseleave', function () { hover = false; schedule(); });
+    c.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') go(i - 1); else if (e.key === 'ArrowRight') go(i + 1); });
+    document.addEventListener('visibilitychange', schedule);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; schedule(); }, { threshold: 0.3 }).observe(c);
+    // a swipe: the track follows the finger, past a fifth of the width it changes slide
+    var x0 = null, dx = 0;
+    track.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; x0 = e.clientX; dx = 0; track.style.transition = 'none'; });
+    track.addEventListener('pointermove', function (e) { if (x0 === null) return; dx = e.clientX - x0; track.style.transform = 'translateX(calc(' + (-100 * i) + '% + ' + dx + 'px))'; });
+    function end() { if (x0 === null) return; track.style.transition = ''; var w = c.clientWidth; x0 = null; go(Math.abs(dx) > w / 5 ? i + (dx < 0 ? 1 : -1) : i); }
+    track.addEventListener('pointerup', end); track.addEventListener('pointercancel', end);
+    go(0);
   })();
 </script>
 </body>

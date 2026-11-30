@@ -1,4 +1,4 @@
-# Grand Tax Auto : Royal City — Montréal en 3D
+# Royal City — Montréal en 3D
 
 Un petit jeu de conduite dans le navigateur, sur toute l'île de Montréal reconstruite à partir des **données ouvertes**
 de la Ville de Montréal, d'OpenStreetMap et de la STM. On marche, on prend n'importe quelle voiture, on vole en
