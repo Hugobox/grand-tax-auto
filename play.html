@@ -14,7 +14,7 @@
 } }
 </script>
 <meta name="description" content="Montréal en 3D, d'après les données ouvertes">
-<style>.credits{margin-top:14px;font-size:12px;opacity:.85}.credits summary{cursor:pointer;color:var(--accent)}.credits p{margin:6px 0}.credits a{color:inherit}#splash img{top:50%;width:100%;height:100%;object-fit:contain;transform:translate(-50%,-50%);box-shadow:none}</style>
+<style>.credits{margin-top:14px;font-size:12px;opacity:.85}.credits summary{cursor:pointer;color:var(--accent)}.credits p{margin:6px 0}.credits a{color:inherit}#splash img{top:50%;width:100%;height:100%;object-fit:contain;transform:translate(-50%,-50%);box-shadow:none}@media (orientation: portrait){#splash .bg{background-image:url(img/splash-tall.webp)}}</style>
 </head>
 <body class="loading splashing">
 <canvas id="view"></canvas>
@@ -25,7 +25,7 @@
 <!-- loading / title screen: the poster, over a blurred copy of itself; gone once the tour starts -->
 <div id="splash">
   <div class="bg"></div>
-  <img src="img/splash.webp" alt="Grand Tax Auto : Royal City">
+  <picture><source media="(orientation: portrait)" srcset="img/splash-tall.webp"><img src="img/splash.webp" alt="Grand Tax Auto : Royal City"></picture>
   <div id="splashbar">
     <div class="sp-row"><span id="splashstatus">Chargement…</span><span id="splashpct">0 %</span></div>
     <div class="track"><div id="splashfill"></div></div>

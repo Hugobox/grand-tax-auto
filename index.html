@@ -11,7 +11,8 @@
 <meta property="og:image" content="img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e1014">
-<link rel="preload" as="image" href="img/splash.webp">
+<link rel="preload" as="image" href="img/splash.webp" media="(orientation: landscape)">
+<link rel="preload" as="image" href="img/splash-tall.webp" media="(orientation: portrait)">
 <script>
   // the language: ?lang=, then the visitor's earlier choice, then French
   (function () {
@@ -60,6 +61,7 @@
   /* the poster whole (any shape) over a blurred copy of itself */
   .hero { position: relative; background: #000; overflow: hidden; display: flex; justify-content: center; }
   .hero .bg { position: absolute; inset: -40px; background: url("img/splash.webp") center / cover; filter: blur(28px) brightness(0.45); }
+  @media (orientation: portrait) { .hero .bg { background-image: url("img/splash-tall.webp"); } }   /* a phone: the tall poster */
   .hero .poster { position: relative; display: block; width: auto; max-width: 100%; height: calc(100vh - 56px); max-height: 1100px; object-fit: contain; }
   .hero .fade { position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
   .pitch { position: relative; text-align: center; padding: 8px var(--gutter) 56px; margin-top: -40px; }
@@ -154,7 +156,10 @@
 <main>
 <div class="hero">
   <div class="bg"></div>
-  <img class="poster" src="img/splash.webp" alt="Grand Tax Auto : Royal City" width="768" height="1376" fetchpriority="high">
+  <picture>
+    <source media="(orientation: portrait)" srcset="img/splash-tall.webp" width="768" height="1376">
+    <img class="poster" src="img/splash.webp" alt="Grand Tax Auto : Royal City" width="1376" height="768" fetchpriority="high">
+  </picture>
   <div class="fade"></div>
 </div>
 <div class="pitch">
