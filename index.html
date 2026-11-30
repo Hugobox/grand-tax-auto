@@ -57,8 +57,10 @@
   .btn.small { padding: 8px 16px; font-size: 14px; box-shadow: none; flex: none; }
 
   /* hero: the poster, whole, then the call to play */
-  .hero { position: relative; background: #000; }
-  .hero .poster { width: 100%; aspect-ratio: 2752 / 1536; max-height: calc(100vh - 56px); object-fit: cover; object-position: 50% 40%; }
+  /* the poster whole (any shape) over a blurred copy of itself */
+  .hero { position: relative; background: #000; overflow: hidden; display: flex; justify-content: center; }
+  .hero .bg { position: absolute; inset: -40px; background: url("img/splash.webp") center / cover; filter: blur(28px) brightness(0.45); }
+  .hero .poster { position: relative; display: block; width: auto; max-width: 100%; height: calc(100vh - 56px); max-height: 1100px; object-fit: contain; }
   .hero .fade { position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
   .pitch { position: relative; text-align: center; padding: 8px var(--gutter) 56px; margin-top: -40px; }
   .pitch h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -122,7 +124,7 @@
     section { padding: 52px 0; }
     .features, .shots, .controls, .sources { grid-template-columns: 1fr; }
     .shots figure:first-child { grid-column: auto; }
-    .hero .poster { aspect-ratio: 4 / 3; }
+    .hero .poster { height: auto; max-height: 85vh; }
     .pitch { margin-top: -24px; }
     .top .btn.small { display: none; }
     .stat b { font-size: 28px; }
@@ -151,7 +153,8 @@
 
 <main>
 <div class="hero">
-  <img class="poster" src="img/splash.webp" alt="Grand Tax Auto : Royal City" width="2752" height="1536" fetchpriority="high">
+  <div class="bg"></div>
+  <img class="poster" src="img/splash.webp" alt="Grand Tax Auto : Royal City" width="768" height="1376" fetchpriority="high">
   <div class="fade"></div>
 </div>
 <div class="pitch">
