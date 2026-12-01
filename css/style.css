@@ -1,5 +1,8 @@
 :root { --fg: #f4f1ea; --muted: #b9b3a6; --accent: #e8b04a; --panel: rgba(20, 22, 26, 0.86); }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #cce4fc; font-family: system-ui, "Segoe UI", sans-serif; color: var(--fg); }
+/* a game, not a page: no text selection, no text caret left blinking over the view (the overlays' text, caret browsing) */
+body { user-select: none; -webkit-user-select: none; caret-color: transparent; }
+input, textarea { user-select: text; -webkit-user-select: text; caret-color: auto; }
 #view { display: block; width: 100vw; height: 100vh; touch-action: none; }
 #crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
   background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 2px #000; pointer-events: none; }
