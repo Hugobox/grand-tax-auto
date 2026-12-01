@@ -1,3 +1,11 @@
+/js/*
+  Cache-Control: no-cache
+/css/*
+  Cache-Control: no-cache
+/*.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
 /world/*
   Cache-Control: public, max-age=604800
 /audio/*
