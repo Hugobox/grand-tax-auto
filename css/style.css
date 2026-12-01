@@ -46,6 +46,7 @@ kbd { display: inline-block; min-width: 16px; padding: 0 6px; border-radius: 5px
 .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); grid-auto-flow: dense; gap: 10px 14px; }
 .seg { display: flex; flex-wrap: wrap; gap: 4px; font-size: 13px; color: var(--muted); }
 .seg.wide { grid-column: 1 / -1; }
+.seg button.newgame { color: #ff9a8a; }
 .seg span { flex-basis: 100%; font-size: 11px; letter-spacing: 0.04em; margin-bottom: 1px; }
 .seg button { flex: 1 1 auto; padding: 6px 8px; border: 1px solid #3e4148; background: #25282e; color: var(--fg); border-radius: 8px; cursor: pointer; font-size: 13px; }
 .seg button:hover { border-color: #6a6d75; }

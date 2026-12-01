@@ -1,0 +1,1 @@
+const i={visite3d:"royalcity.settings","visite3d-money":"royalcity.money","visite3d-peche":"royalcity.fishing"};try{for(const[t,e]of Object.entries(i)){const o=localStorage.getItem(t);o!==null&&(localStorage.getItem(e)===null&&localStorage.setItem(e,o),localStorage.removeItem(t))}}catch{}
