@@ -1,6 +1,8 @@
-import*as a from"three";const p={uWin:{value:0},uWinGlow:{value:0},uSnow:{value:0},uPhotoLight:{value:new a.Color(1,1,1)}},M=`
+import*as i from"three";const d={uWin:{value:0},uWinGlow:{value:0},uSnow:{value:0},uPhotoLight:{value:new i.Color(1,1,1)},uHeadPos:{value:[new i.Vector3,new i.Vector3]},uHeadDir:{value:new i.Vector3(0,0,1)},uHeadOn:{value:0}},P=`
 uniform float uWin, uWinGlow, uSnow;
 uniform vec3 uPhotoLight;
+uniform vec3 uHeadPos[2], uHeadDir;
+uniform float uHeadOn;
 varying vec3 vCityPos, vCityRel;   // world position, and the same from the camera (small numbers: exact slopes)
 float cityHash(vec2 p) { p = fract(p * vec2(234.34, 435.345)); p += dot(p, p + 34.23); return fract(p.x * p.y); }
 float cityNoise(vec2 p) {
@@ -19,7 +21,20 @@ vec3 windowColor(vec2 id) {
   return c * (0.55 + 0.45 * cityHash(id + 3.7));
 }
 const vec3 SNOW = vec3(0.86, 0.89, 0.94);
-`;function P(o){o.vertexShader=o.vertexShader.replace("#include <common>",`#include <common>
+// the light of the player's two headlamps on a wall at p (normal N, either side): a cone of ~20 degrees, softening
+// out to ~32, fading with the distance (gone past ~60 m); no shadows (two lamps cost next to nothing)
+vec3 headLight(vec3 p, vec3 N) {
+  if (uHeadOn < 0.001) return vec3(0.0);
+  float sum = 0.0;
+  for (int i = 0; i < 2; i++) {
+    vec3 L = p - uHeadPos[i]; float d = max(length(L), 0.5); L /= d;
+    float cone = smoothstep(0.85, 0.94, dot(L, uHeadDir));
+    float facing = abs(dot(N, L));
+    sum += cone * facing * (1.0 / (1.0 + d * d / 180.0)) * smoothstep(65.0, 40.0, d);
+  }
+  return vec3(1.0, 0.93, 0.8) * sum * 1.6 * uHeadOn;
+}
+`;function N(t){t.vertexShader=t.vertexShader.replace("#include <common>",`#include <common>
 varying vec3 vCityPos, vCityRel;`).replace("#include <project_vertex>",`#include <project_vertex>
   {
     vec4 cp = vec4(transformed, 1.0);
@@ -28,13 +43,15 @@ varying vec3 vCityPos, vCityRel;`).replace("#include <project_vertex>",`#include
     #endif
     vCityPos = (modelMatrix * cp).xyz;
     vCityRel = vCityPos - cameraPosition;
-  }`)}function d(o,e,t){o.onBeforeCompile=i=>{Object.assign(i.uniforms,p),P(i),i.fragmentShader=i.fragmentShader.replace("#include <common>",`#include <common>
-${M}`),t(i)},o.customProgramCacheKey=()=>e,o.needsUpdate=!0}function A(o){o.userData.cityLook||(o.userData.cityLook=!0,d(o,"city-photo-4",e=>{e.fragmentShader=e.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+  }`)}function v(t,e,o){t.onBeforeCompile=a=>{Object.assign(a.uniforms,d),N(a),a.fragmentShader=a.fragmentShader.replace("#include <common>",`#include <common>
+${P}`),o(a)},t.customProgramCacheKey=()=>e,t.needsUpdate=!0}function L(t){t.userData.cityLook||(t.userData.cityLook=!0,v(t,"city-photo-5",e=>{e.fragmentShader=e.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
   {
     vec3 N = cityNormal();
     float up = smoothstep(0.55, 0.85, abs(N.y));
     diffuseColor.rgb = mix(diffuseColor.rgb, SNOW * (0.9 + 0.1 * cityNoise(vCityPos.xz * 0.8)), uSnow * up * 0.92);
+    vec3 lit = diffuseColor.rgb;
     diffuseColor.rgb *= uPhotoLight;
+    diffuseColor.rgb += lit * headLight(vCityPos, N);   // (the photo's own colours, in the headlights)
     if (uWinGlow > 0.001 && abs(N.y) < 0.35) {
       // the window grid runs along the wall: its direction snapped to 16 steps, the same for every pixel of the wall
       // (taken straight from the normal, the slightest wobble moves the grid metres, ~1 km from the origin)
@@ -56,11 +73,12 @@ ${M}`),t(i)},o.customProgramCacheKey=()=>e,o.needsUpdate=!0}function A(o){o.user
       float glow = mix(uWin * 0.3 * glass, on * rect * glass, near);
       diffuseColor.rgb += windowColor(near > 0.5 ? id : vec2(3.0)) * glow * 1.1 * uWinGlow;
     }
-  }`)}))}function B(o,e=!1){o.userData.cityLook||(o.userData.cityLook=!0,d(o,e?"city-roof-4":"city-facade-4",t=>{t.fragmentShader=t.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+  }`)}))}function _(t,e=!1){t.userData.cityLook||(t.userData.cityLook=!0,v(t,e?"city-roof-5":"city-facade-5",o=>{o.fragmentShader=o.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
   {
     vec3 N = cityNormal();
     diffuseColor.rgb = mix(diffuseColor.rgb, SNOW, uSnow * smoothstep(0.55, 0.85, abs(N.y)) * 0.95);
-  }`),e||(t.fragmentShader=t.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+  }`),o.fragmentShader=o.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+  totalEmissiveRadiance += diffuseColor.rgb * headLight(vCityPos, cityNormal());   // the player's headlights`),e||(o.fragmentShader=o.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
   #ifdef USE_MAP
   if (uWinGlow > 0.001) {
     vec2 f = fract(vMapUv), id = floor(vMapUv) + floor(vCityPos.xz / 37.0) * 13.0;
@@ -69,13 +87,13 @@ ${M}`),t(i)},o.customProgramCacheKey=()=>e,o.needsUpdate=!0}function A(o){o.user
     float glow = mix(uWin * 0.2, rect * step(cityHash(id), uWin), near);
     totalEmissiveRadiance += windowColor(near > 0.5 ? id : vec2(3.0)) * glow * 2.2 * uWinGlow;
   }
-  #endif`))}))}function _(o,e=1,t="ground"){o.userData.cityLook||(o.userData.cityLook=!0,d(o,`city-${t}-2`,i=>{i.fragmentShader=i.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+  #endif`))}))}function A(t,e=1,o="ground"){t.userData.cityLook||(t.userData.cityLook=!0,v(t,`city-${o}-2`,a=>{a.fragmentShader=a.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
   {
     float n = cityNoise(vCityPos.xz * 0.35) * 0.6 + cityNoise(vCityPos.xz * 2.3) * 0.4;
     float cover = clamp(${e.toFixed(2)} + (n - 0.5) * 0.7, 0.0, 1.0);
     vec3 snow = ${e<.5?"mix(vec3(0.42, 0.4, 0.38), SNOW, smoothstep(0.35, 0.75, n))":"SNOW * (0.92 + 0.08 * n)"};
     diffuseColor.rgb = mix(diffuseColor.rgb, snow, uSnow * cover);
-  }`)}))}const x=new Set;function F(o,e){x.add([o,e,o.color.clone()]),y()}let u=!1;function y(){for(const[o,e,t]of x)e?o.color.copy(t).lerp(new a.Color(14673646),u?.45:0):o.visible=!u}function k(o){const e=[[0,.3],[1,.2],[2,.11],[4,.06],[5.5,.12],[6.5,.28],[8,.2],[12,.08],[16,.12],[18,.32],[20,.5],[22,.48],[24,.3]];for(let t=1;t<e.length;t++)if(o<=e[t][0]){const[i,l]=e[t-1],[r,n]=e[t];return l+(n-l)*(o-i)/(r-i)}return .3}function N(){const e=new Float32Array(27e3);for(let n=0;n<9e3*3;n++)e[n]=Math.random();const t=new a.BufferGeometry;t.setAttribute("position",new a.BufferAttribute(e,3));const i={uTime:{value:0},uCam:{value:new a.Vector3},uBox:{value:70},uAlpha:{value:0},uScale:{value:600}},l=new a.ShaderMaterial({uniforms:i,transparent:!0,depthWrite:!1,vertexShader:`
+  }`)}))}const x=new Set;function B(t,e){x.add([t,e,t.color.clone()]),y()}let u=!1;function y(){for(const[t,e,o]of x)e?t.color.copy(o).lerp(new i.Color(14673646),u?.45:0):t.visible=!u}function M(t){const e=[[0,.3],[1,.2],[2,.11],[4,.06],[5.5,.12],[6.5,.28],[8,.2],[12,.08],[16,.12],[18,.32],[20,.5],[22,.48],[24,.3]];for(let o=1;o<e.length;o++)if(t<=e[o][0]){const[a,l]=e[o-1],[r,n]=e[o];return l+(n-l)*(t-a)/(r-a)}return .3}function k(){const e=new Float32Array(27e3);for(let n=0;n<9e3*3;n++)e[n]=Math.random();const o=new i.BufferGeometry;o.setAttribute("position",new i.BufferAttribute(e,3));const a={uTime:{value:0},uCam:{value:new i.Vector3},uBox:{value:70},uAlpha:{value:0},uScale:{value:600}},l=new i.ShaderMaterial({uniforms:a,transparent:!0,depthWrite:!1,vertexShader:`
       uniform float uTime, uBox, uScale; uniform vec3 uCam;
       varying float vFade;
       void main() {
@@ -94,7 +112,7 @@ ${M}`),t(i)},o.customProgramCacheKey=()=>e,o.needsUpdate=!0}function A(o){o.user
         float d = length(gl_PointCoord - 0.5);
         if (d > 0.5) discard;
         gl_FragColor = vec4(vec3(0.95), (1.0 - d * 2.0) * uAlpha * vFade);
-      }`}),r=new a.Points(t,l);return r.frustumCulled=!1,r.name="snowfall",r.visible=!1,{pts:r,uniforms:i}}function W(){const e=new Float32Array(72e3),t=new Float32Array(12e3*2);for(let s=0;s<12e3;s++){const c=Math.random(),v=Math.random(),f=Math.random();e.set([c,v,f,c,v,f],s*6),t[s*2+1]=1}const i=new a.BufferGeometry;i.setAttribute("position",new a.BufferAttribute(e,3)),i.setAttribute("tail",new a.BufferAttribute(t,1));const l={uTime:{value:0},uCam:{value:new a.Vector3},uBox:{value:40},uAlpha:{value:0}},r=new a.ShaderMaterial({uniforms:l,transparent:!0,depthWrite:!1,vertexShader:`
+      }`}),r=new i.Points(o,l);return r.frustumCulled=!1,r.name="snowfall",r.visible=!1,{pts:r,uniforms:a}}function W(){const e=new Float32Array(72e3),o=new Float32Array(12e3*2);for(let s=0;s<12e3;s++){const c=Math.random(),p=Math.random(),f=Math.random();e.set([c,p,f,c,p,f],s*6),o[s*2+1]=1}const a=new i.BufferGeometry;a.setAttribute("position",new i.BufferAttribute(e,3)),a.setAttribute("tail",new i.BufferAttribute(o,1));const l={uTime:{value:0},uCam:{value:new i.Vector3},uBox:{value:40},uAlpha:{value:0}},r=new i.ShaderMaterial({uniforms:l,transparent:!0,depthWrite:!1,vertexShader:`
       uniform float uTime, uBox; uniform vec3 uCam; attribute float tail;
       varying float vFade;
       void main() {
@@ -107,4 +125,4 @@ ${M}`),t(i)},o.customProgramCacheKey=()=>e,o.needsUpdate=!0}function A(o){o.user
         vFade = (1.0 - smoothstep(uBox * 0.25, uBox * 0.5, length(p))) * (0.55 + 0.45 * tail);
       }`,fragmentShader:`
       uniform float uAlpha; varying float vFade;
-      void main() { gl_FragColor = vec4(0.8, 0.85, 0.92, uAlpha * vFade); }`}),n=new a.LineSegments(i,r);return n.frustumCulled=!1,n.name="rainfall",n.visible=!1,{lines:n,uniforms:l}}function z(o){const e=N(),t=W();o.add(e.pts,t.lines);let i=0;const l=new a.Color(.11,.12,.18),r=new a.Color(1,.78,.62),n=new a.Color(1,1,1);let s=0;return{objects:[e.pts,t.lines],get rain(){return i},get winter(){return u},setWinter(c){u=c,p.uSnow.value=c?1:0,y()},update(c,v,f,h,g,C){s+=c;const m=f?.day??1,b=f?.dusk??0;p.uPhotoLight.value.copy(l).lerp(n,m).lerp(r,b*.35*m),p.uWin.value=k(v),p.uWinGlow.value=Math.pow(1-m,1.5);const w=u?a.MathUtils.clamp((g-.35)/.3,0,1):0;e.pts.visible=w>.01,e.pts.visible&&(e.uniforms.uTime.value=s,h.getWorldPosition(e.uniforms.uCam.value),e.uniforms.uAlpha.value=w*(.35+.65*Math.max(m,.35)),e.uniforms.uScale.value=C.domElement.height*.7);const S=u?0:a.MathUtils.clamp((g-.68)/.12,0,1);i+=(S-i)*Math.min(1,c*.5),t.lines.visible=i>.02,t.lines.visible&&(t.uniforms.uTime.value=s,h.getWorldPosition(t.uniforms.uCam.value),t.uniforms.uAlpha.value=i*(.45+.4*Math.max(m,.3)))}}}export{p as U,z as createCityLook,B as patchFacade,_ as patchGround,A as patchPhoto,F as registerLeaves};
+      void main() { gl_FragColor = vec4(0.8, 0.85, 0.92, uAlpha * vFade); }`}),n=new i.LineSegments(a,r);return n.frustumCulled=!1,n.name="rainfall",n.visible=!1,{lines:n,uniforms:l}}function H(t){const e=k(),o=W();t.add(e.pts,o.lines);let a=0;const l=new i.Color(.11,.12,.18),r=new i.Color(1,.78,.62),n=new i.Color(1,1,1);let s=0;return{objects:[e.pts,o.lines],get rain(){return a},get winter(){return u},setWinter(c){u=c,d.uSnow.value=c?1:0,y()},update(c,p,f,h,g,C){s+=c;const m=f?.day??1,b=f?.dusk??0;d.uPhotoLight.value.copy(l).lerp(n,m).lerp(r,b*.35*m),d.uWin.value=M(p),d.uWinGlow.value=Math.pow(1-m,1.5);const w=u?i.MathUtils.clamp((g-.35)/.3,0,1):0;e.pts.visible=w>.01,e.pts.visible&&(e.uniforms.uTime.value=s,h.getWorldPosition(e.uniforms.uCam.value),e.uniforms.uAlpha.value=w*(.35+.65*Math.max(m,.35)),e.uniforms.uScale.value=C.domElement.height*.7);const S=u?0:i.MathUtils.clamp((g-.68)/.12,0,1);a+=(S-a)*Math.min(1,c*.5),o.lines.visible=a>.02,o.lines.visible&&(o.uniforms.uTime.value=s,h.getWorldPosition(o.uniforms.uCam.value),o.uniforms.uAlpha.value=a*(.45+.4*Math.max(m,.3)))}}}export{d as U,H as createCityLook,_ as patchFacade,A as patchGround,L as patchPhoto,B as registerLeaves};
