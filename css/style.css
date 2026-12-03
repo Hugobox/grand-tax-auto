@@ -76,6 +76,27 @@ body.touch #hint { bottom: auto; top: 31%; }   /* (above the thumbs' buttons) */
 body.touch #street { bottom: auto !important; top: 23% !important; }   /* (its inline place: the bottom, under the buttons) */
 body.touch .touch-only { display: block; }
 body.touch .desktop-only { display: none; }
+body.touch #btn-menu { display: none; }   /* (touch.js's top buttons have the menu) */
+/* a phone held upright: the clock alone top left (the radar under it), the menu and map buttons top right (the money,
+   the stars, the speed under them: hud.js), the street's name smaller, the phone's texts compact */
+@media (orientation: portrait) {
+  body.touch #where, body.touch #fps { display: none; }
+  body.touch #hud { left: 10px; top: 10px; }
+  body.touch #clock { font-size: 13px; padding: 4px 7px; }
+  body.touch #ttop { top: 8px; right: 10px; gap: 8px; }
+  body.touch #ttop button { width: 38px; height: 38px; font-size: 15px; }
+  body.touch #street { top: 25.5% !important; font-size: 15px !important; max-width: 70vw; }
+  body.touch #street div { font-size: 11px !important; }
+  body.touch #hint { top: 34%; font-size: 13px; max-width: 86vw; text-align: center; }
+  body.touch #phone { top: 40% !important; width: min(260px, 76vw) !important; padding: 10px 12px !important; font-size: 12.5px !important; }
+  body.touch #phone .from { font-size: 13px; margin-bottom: 4px; }
+  body.touch #phone .msg { padding: 7px 10px; }
+  body.touch #banner { top: 46%; width: 86vw; }   /* (the news, a car's name: below the street's name) */
+  body.touch #banner b { font-size: 32px; }
+  body.touch #banner span { font-size: 13px; }
+  body.touch #toasts { right: 14px; top: 166px; }   /* (the payments: under the HUD's right column) */
+  body.touch #toasts div { font-size: 20px; }
+}
 #touch { position: fixed; inset: 0; pointer-events: none; }
 #stick { position: absolute; left: 28px; bottom: 28px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, 0.12);
   border: 2px solid rgba(255, 255, 255, 0.35); pointer-events: auto; touch-action: none; }
