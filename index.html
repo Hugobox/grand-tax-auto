@@ -27,7 +27,7 @@
   @font-face { font-family: "Graff"; src: url(fonts/sedgwick-ave-display.ttf) format("truetype"); font-display: swap; }
   :root {
     --bg: #0d0f13; --bg2: #14171d; --card: #1a1e26; --line: #2a303b;
-    --fg: #f5f2ea; --muted: #a7aebb; --yellow: #f5c400; --orange: #ff7a2f; --blue: #3d8bff; --red: #ff4d5a;
+    --fg: #f5f2ea; --muted: #a7aebb; --yellow: #9e0b0f;   /* (the accent: blood red, as the title; was #f5c400) */ --orange: #ff7a2f; --blue: #3d8bff; --red: #e2413f; --royal: #9e0b0f;
     --radius: 16px; --gutter: max(16px, env(safe-area-inset-left));
     --dots: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.4px) 0 0 / 7px 7px;   /* the game's halftone */
   }
@@ -35,7 +35,7 @@
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
   html.en body [lang="fr"], html.fr body [lang="en"] { display: none !important; }
-  a { color: var(--yellow); }
+  a { color: var(--red); }   /* (the lighter red: readable as small text on the dark) */
   a:hover { color: var(--fg); }
   img { max-width: 100%; display: block; }
   kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 5px; border: 1px solid #3b4350; border-bottom-width: 2px;
@@ -53,23 +53,24 @@
   .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
   .lang button { border: 0; background: none; color: var(--muted); font: 700 12px/1 system-ui, sans-serif; padding: 7px 10px; cursor: pointer; }
   html.fr .lang [data-lang="fr"], html.en .lang [data-lang="en"] { background: var(--fg); color: var(--bg); }
-  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 28px; border-radius: 999px; background: var(--yellow); color: #151005;
-    font-weight: 900; font-size: 18px; text-decoration: none; letter-spacing: .2px; box-shadow: 0 6px 0 #a88600, 0 10px 30px rgba(245, 196, 0, .3);
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 28px; border-radius: 999px; background: var(--yellow); color: #fff;
+    font-weight: 900; font-size: 18px; text-decoration: none; letter-spacing: .2px; box-shadow: 0 6px 0 #4a0406, 0 10px 30px rgba(158, 11, 15, .45);
     transition: transform .12s, box-shadow .12s; }
-  .btn:hover { color: #151005; transform: translateY(-2px); box-shadow: 0 8px 0 #a88600, 0 14px 34px rgba(245, 196, 0, .4); }
+  .btn:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 8px 0 #4a0406, 0 14px 34px rgba(158, 11, 15, .55); }
   .btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #a88600; }
   .btn svg { width: 18px; height: 18px; }
   .btn.small { padding: 8px 16px; font-size: 14px; box-shadow: 0 3px 0 #a88600; flex: none; }
 
   /* hero: the city from the helicopter, the title over it */
   .hero { position: relative; min-height: min(88vh, 900px); display: grid; align-items: end; overflow: hidden; background: #000; }
-  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 22% 45%; }   /* (the helicopter right of the title) */
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; }   /* (the Oratoire and the arrest in the middle) */
   .hero::before { content: ""; position: absolute; inset: 0; z-index: 1;
-    background: linear-gradient(180deg, rgba(13,15,19,.15) 0%, rgba(13,15,19,0) 35%, rgba(13,15,19,.75) 72%, var(--bg) 100%), var(--dots); }
+    background: linear-gradient(180deg, rgba(13,15,19,.15) 0%, rgba(13,15,19,0) 30%, rgba(13,15,19,0) 90%, var(--bg) 100%),
+      linear-gradient(90deg, rgba(13,15,19,.6) 0%, rgba(13,15,19,.25) 40%, rgba(13,15,19,0) 60%); }   /* (the arrest stays visible: only a scrim behind the text, left) */   /* (no halftone over the screenshot: it read as a grid on the night sky) */
   .hero .wrap { position: relative; z-index: 2; padding-top: 120px; padding-bottom: 56px; width: 100%; }
-  .hero h1 { margin: 0; font-size: clamp(64px, 12vw, 150px); line-height: .9; color: var(--yellow);
+  .hero h1 { margin: 0; font-size: clamp(56px, 6.6vw, 100px); line-height: .9; color: var(--royal);   /* (small enough to stay left of the Oratoire) */
     -webkit-text-stroke: 2px #000; text-shadow: 6px 6px 0 #000, 0 0 40px rgba(0,0,0,.5); transform: rotate(-3deg); transform-origin: left bottom; }
-  .hero .tag { font-size: clamp(20px, 2.6vw, 28px); font-weight: 800; max-width: 760px; line-height: 1.25; margin: 26px 0 26px; text-wrap: balance; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+  .hero .tag { font-size: clamp(24px, 3vw, 36px); font-weight: 900; max-width: 560px; line-height: 1.15; margin: 22px 0 26px; letter-spacing: -.3px; text-wrap: balance; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
   .hero .meta { color: #d0d5de; font-size: 14px; margin: 18px 0 0; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
   .hero .meta b { color: var(--fg); }
   .hero .cap { position: absolute; right: var(--gutter); bottom: 18px; z-index: 2; font-size: 12px; color: rgba(255,255,255,.6); }
@@ -97,7 +98,7 @@
     background: linear-gradient(transparent, rgba(0,0,0,.8)); text-shadow: 0 2px 8px rgba(0,0,0,.6); }
   .carousel .nav { position: absolute; top: 50%; translate: 0 -50%; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
     background: rgba(13,15,19,.6); color: var(--fg); display: grid; place-items: center; backdrop-filter: blur(6px); transition: background .15s; }
-  .carousel .nav:hover { background: var(--yellow); color: #151005; }
+  .carousel .nav:hover { background: var(--yellow); color: #fff; }
   .carousel .nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
   .carousel .prev { left: 14px; } .carousel .next { right: 14px; }
   .carousel .bar { position: absolute; left: 24px; right: 24px; bottom: 18px; display: flex; align-items: center; gap: 12px; }
@@ -114,7 +115,7 @@
   .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .feature { position: relative; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; overflow: hidden; }
   .feature::after { content: ""; position: absolute; inset: 0; background: var(--dots); opacity: .5; pointer-events: none; }
-  .feature .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 14px; color: #151005; background: var(--yellow); }
+  .feature .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 14px; color: #fff; background: var(--yellow); }
   .feature.cop .ico { background: var(--blue); color: #fff; }
   .feature.hot .ico { background: var(--orange); }
   .feature .ico svg { width: 22px; height: 22px; }
@@ -142,7 +143,7 @@
   .sources .box p { margin: 0; color: var(--muted); }
   .sources .box p + p { margin-top: 8px; }
   .sources .box.wide { grid-column: 1 / -1; }
-  .cta { text-align: center; padding: 96px var(--gutter); background: radial-gradient(ellipse at 50% 120%, rgba(245, 196, 0, .18), transparent 60%), var(--dots); }
+  .cta { text-align: center; padding: 96px var(--gutter); background: radial-gradient(ellipse at 50% 120%, rgba(158, 11, 15, .28), transparent 60%), var(--dots); }
   .cta h2 { margin-bottom: 26px; }
   .cta h2 .graff { font-size: clamp(48px, 8vw, 88px); }
   footer { border-top: 1px solid rgba(255,255,255,.06); padding: 28px 0 40px; color: var(--muted); font-size: 13px; }
@@ -197,8 +198,7 @@
   <div class="wrap">
     <h1 class="graff">Royal City</h1>
     <p class="tag">
-      <span lang="fr">Toute l'île de Montréal en monde ouvert, rebâtie à partir des données ouvertes. Volez une voiture, faites du taxi, échappez à la police ou prenez simplement le métro.</span>
-      <span lang="en">The whole island of Montréal as an open world, rebuilt from open data. Steal a car, drive a cab, outrun the police, or just take the metro.</span>
+      <span translate="no">Métro.<br>Boulot.<br>Vol d’auto.</span>   <!-- (in French on both pages: no lang attribute, which the language switch would hide) -->
     </p>
     <a class="btn" href="play.html">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
@@ -209,7 +209,7 @@
       <span lang="en"><b>Free</b>, in your browser, no install, no account · keyboard and mouse recommended · in French</span>
     </p>
   </div>
-  <p class="cap"><span lang="fr">Dans le jeu : au-dessus du Quartier des spectacles</span><span lang="en">In the game: over the Quartier des spectacles</span></p>
+  <p class="cap"><span lang="fr">Dans le jeu : arrestation devant l’Oratoire Saint-Joseph</span><span lang="en">In the game: busted outside Saint Joseph’s Oratory</span></p>
 </div>
 
 <section id="ile">
