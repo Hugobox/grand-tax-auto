@@ -142,7 +142,7 @@
   .controls dd { margin: 0; color: var(--muted); }
   .note { color: var(--muted); font-size: 14px; margin: 18px 0 0; }
 
-  /* data and credits */
+  /* the murals' note (make_public.py --murals) */
   .sources { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .sources .box { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; font-size: 15px; }
   .sources .box p { margin: 0; color: var(--muted); }
@@ -187,7 +187,6 @@
       <a href="#images"><span lang="fr">Images</span><span lang="en">Screenshots</span></a>
       <a href="#jeu"><span lang="fr">Le jeu</span><span lang="en">The game</span></a>
       <a href="#commandes"><span lang="fr">Commandes</span><span lang="en">Controls</span></a>
-      <a href="#donnees"><span lang="fr">Données</span><span lang="en">Data</span></a>
     </nav>
     <div class="lang" role="group" aria-label="Langue / Language">
       <button type="button" data-lang="fr" aria-label="Français">FR</button>
@@ -370,42 +369,7 @@
   </div>
 </section>
 
-<section id="donnees">
-  <div class="wrap">
-    <h2><span lang="fr">Fait avec des <span class="graff">données ouvertes</span></span><span lang="en">Built from <span class="graff">open data</span></span></h2>
-    <p class="lead"><span lang="fr">Les positions, hauteurs et textures viennent de relevés de 2015 à 2020 et peuvent être inexactes.</span><span lang="en">Positions, heights and textures come from 2015–2020 surveys and may be inaccurate.</span></p>
-    <div class="sources">
-      <div class="box">
-        <h3><span lang="fr">Ville de Montréal</span><span lang="en">City of Montréal</span></h3>
-        <p><span lang="fr">Bâtiments 3D (LOD2 2016 et 2020), LiDAR aérien 2015, actifs de voirie, cours d'eau.</span><span lang="en">3D buildings (LOD2 2016 and 2020), 2015 aerial LiDAR, street assets, waterways.</span>
-          <a href="https://donnees.montreal.ca" target="_blank" rel="noopener"><span lang="fr">Données ouvertes</span><span lang="en">Open data</span></a>, CC BY 4.0.</p>
-      </div>
-      <div class="box">
-        <h3>OpenStreetMap</h3>
-        <p><span lang="fr">Rues, pistes cyclables, voies ferrées, feux, terrains, plans d'eau, lieux :</span><span lang="en">Streets, bike paths, railways, traffic lights, sports fields, water bodies, places:</span>
-          © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"><span lang="fr">les contributeurs d'OpenStreetMap</span><span lang="en">OpenStreetMap contributors</span></a>, ODbL.</p>
-      </div>
-      <div class="box">
-        <h3>STM</h3>
-        <p><span lang="fr">Lignes et stations de métro, trajets et arrêts d'autobus :</span><span lang="en">Metro lines and stations, bus routes and stops:</span>
-          <a href="https://www.stm.info/fr/a-propos/developpeurs" target="_blank" rel="noopener"><span lang="fr">données ouvertes de la STM</span><span lang="en">STM open data</span></a>.</p>
-      </div>
-      <div class="box">
-        <h3><span lang="fr">Véhicules, personnages, animations</span><span lang="en">Vehicles, characters, animations</span></h3>
-        <p><span lang="fr">Modèles 3D par</span><span lang="en">3D models by</span> <a href="https://polyfork.dev" target="_blank" rel="noopener">Polyfork</a>,
-          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> ;
-          <span lang="fr">animations de la Universal Animation Library de Quaternius (CC0). La liste complète est dans les crédits du jeu.</span><span lang="en">animations from Quaternius' Universal Animation Library (CC0). The full list is in the game's credits.</span></p>
-      </div>
 
-      <div class="box wide">
-        <h3><span lang="fr">Code</span><span lang="en">Code</span></h3>
-        <p><span lang="fr">JavaScript sans framework,</span><span lang="en">Plain JavaScript,</span>
-          <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>, three-mesh-bvh, meshoptimizer.
-          <span lang="fr">Lettrage : Sedgwick Ave Display (OFL). La musique des radios est générée pour le jeu.</span><span lang="en">Lettering: Sedgwick Ave Display (OFL). The radio music is generated for the game.</span> <a href="https://github.com/Hugobox/grand-tax-auto" target="_blank" rel="noopener"><span lang="fr">Code source</span><span lang="en">Source code</span></a>.</p>
-      </div>
-    </div>
-  </div>
-</section>
 
 <div class="cta">
   <h2><span lang="fr">La ville <span class="graff">vous attend</span></span><span lang="en">The city <span class="graff">is waiting</span></span></h2>

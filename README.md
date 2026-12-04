@@ -60,6 +60,20 @@ statique, par ex. `npx serve .`.
   appartient à son artiste. Pour retirer une œuvre ou corriger un crédit : voir le contact dans les crédits du jeu
   (ajouter son numéro à `build/murals_exclude.txt` dans le projet source).
 - Lignes et stations de métro, trajets et arrêts d'autobus : **STM**, [données ouvertes](https://www.stm.info/fr/a-propos/developpeurs).
+- Véhicules, personnages, trains, avions, arbres (`models/polyfork/`) : **[Polyfork](https://polyfork.dev)**,
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), non modifiés (sauf la décapotable « jackpot » : sans son
+  nœud). La liste de chaque modèle, avec un lien vers sa page, est dans les crédits du jeu.
+- Animations des personnages : Universal Animation Library de **[Quaternius](https://quaternius.com)** (CC0), telles
+  que les distribue Polyfork.
+- Rendu : **[three.js](https://threejs.org)**, **three-mesh-bvh**, **meshoptimizer** (licence MIT, la notice de chacun
+  dans ses fichiers sous `vendor/`).
+- Musique des radios : composée et arrangée pour le jeu, jouée avec la banque de sons
+  [FluidR3 GM](https://github.com/pianobooster/fluid-soundfont) (Frank Wen, licence MIT) et FluidSynth.
+- Lettrage graffiti : **Sedgwick Ave Display**, The Sedgwick Ave Project Authors, SIL Open Font License 1.1
+  (`fonts/OFL-sedgwick-ave-display.txt`).
+
+Le reste (le code, l'histoire, les textes, les images, la musique) : © 2026 Hugobox, tous droits réservés. Voir
+[LICENSE](LICENSE).
 
 Projet personnel non commercial, sans lien avec la Ville de Montréal, la STM ou OpenStreetMap. Les données datent
 de 2015 à 2020 et peuvent être inexactes.

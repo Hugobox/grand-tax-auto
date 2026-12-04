@@ -1,0 +1,20 @@
+Copyright (c) 2026 Hugobox. All rights reserved.
+
+The code, story, text, images and music of this game are its author's. You may read them and play the game at
+https://grand-tax-auto.pages.dev, but you may not copy, modify, republish or sell them, in whole or in part, without
+written permission.
+
+The third-party files in this repository keep their own licences, listed in README.md ("Crédits et licences"):
+- models/polyfork/: Polyfork, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- the characters' animations: Quaternius' Universal Animation Library, CC0
+- vendor/three/, vendor/three-mesh-bvh/, the meshoptimizer decoder: MIT (each file's own notice)
+- fonts/sedgwick-ave-display.ttf: SIL Open Font License 1.1 (fonts/OFL-sedgwick-ave-display.txt)
+- the map and city data (not in this repository): Ville de Montréal (CC BY 4.0), OpenStreetMap (ODbL), STM
+
+---
+
+Droits d'auteur (c) 2026 Hugobox. Tous droits réservés.
+
+Le code, l'histoire, les textes, les images et la musique de ce jeu appartiennent à son auteur. Vous pouvez les lire
+et jouer au jeu, mais pas les copier, les modifier, les republier ni les vendre, en tout ou en partie, sans
+permission écrite. Les fichiers de tiers gardent leur propre licence (voir README.md).
