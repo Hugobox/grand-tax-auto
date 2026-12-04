@@ -1,9 +1,11 @@
-import*as i from"three";const u={uWin:{value:0},uWinGlow:{value:0},uSnow:{value:0},uFall:{value:0},uSpring:{value:0},uPhotoLight:{value:new i.Color(1,1,1)},uFlood:{value:new i.Vector4(0,0,0,0)},uFlood2:{value:new i.Vector4(0,0,0,0)},uND:{value:new i.Vector4(0,0,1,0)},uNDSize:{value:new i.Vector4(0,0,0,0)},uHeadPos:{value:[new i.Vector3,new i.Vector3]},uHeadDir:{value:new i.Vector3(0,0,1)},uHeadOn:{value:0}},F=`
+import*as i from"three";const u={uWin:{value:0},uWinGlow:{value:0},uSnow:{value:0},uFall:{value:0},uSpring:{value:0},uPhotoLight:{value:new i.Color(1,1,1)},uFlood:{value:new i.Vector4(0,0,0,0)},uFlood2:{value:new i.Vector4(0,0,0,0)},uND:{value:new i.Vector4(0,0,1,0)},uNDSize:{value:new i.Vector4(0,0,0,0)},uHeadPos:{value:[new i.Vector3,new i.Vector3]},uHeadDir:{value:new i.Vector3(0,0,1)},uHeadOn:{value:0},uChurch:{value:Array.from({length:8},()=>new i.Vector4)},uChurchSize:{value:Array.from({length:8},()=>new i.Vector2)}},F=`
 uniform float uWin, uWinGlow, uSnow, uFall, uSpring;
 uniform vec3 uPhotoLight;
 uniform vec4 uFlood, uFlood2, uND, uNDSize;
 uniform vec3 uHeadPos[2], uHeadDir;
 uniform float uHeadOn;
+uniform vec4 uChurch[8];
+uniform vec2 uChurchSize[8];
 varying vec3 vCityPos, vCityRel;   // world position, and the same from the camera (small numbers: exact slopes)
 float cityHash(vec2 p) { p = fract(p * vec2(234.34, 435.345)); p += dot(p, p + 34.23); return fract(p.x * p.y); }
 float cityNoise(vec2 p) {
@@ -21,6 +23,19 @@ vec3 windowColor(vec2 id) {
   vec3 c = k < 0.78 ? vec3(1.0, 0.7, 0.4) : k < 0.92 ? vec3(1.0, 0.86, 0.62) : vec3(0.62, 0.78, 1.0);
   return c * (0.55 + 0.45 * cityHash(id + 3.7));
 }
+// 1 inside a church's footprint (and a few metres around it: the photo models and OpenStreetMap don't quite agree)
+float churchMask(vec2 p) {
+  float m = 0.0;
+  for (int i = 0; i < 8; i++) {
+    vec2 s = uChurchSize[i];
+    if (s.x <= 0.0) continue;
+    vec4 c = uChurch[i];
+    vec2 d = p - c.xy;
+    float a = abs(dot(d, c.zw)), b = abs(dot(d, vec2(-c.w, c.z)));
+    m = max(m, smoothstep(s.x + 4.0, s.x + 2.0, a) * smoothstep(s.y + 4.0, s.y + 2.0, b));
+  }
+  return m;
+}
 const vec3 SNOW = vec3(0.86, 0.89, 0.94);
 // the light of the player's two headlamps on a wall at p (normal N, either side): a cone of ~20 degrees, softening
 // out to ~32, fading with the distance (gone past ~60 m); no shadows (two lamps cost next to nothing)
@@ -35,7 +50,7 @@ vec3 headLight(vec3 p, vec3 N) {
   }
   return vec3(1.0, 0.93, 0.8) * sum * 1.6 * uHeadOn;
 }
-`;function A(t){t.vertexShader=t.vertexShader.replace("#include <common>",`#include <common>
+`;function T(t){t.vertexShader=t.vertexShader.replace("#include <common>",`#include <common>
 varying vec3 vCityPos, vCityRel;`).replace("#include <project_vertex>",`#include <project_vertex>
   {
     vec4 cp = vec4(transformed, 1.0);
@@ -44,8 +59,8 @@ varying vec3 vCityPos, vCityRel;`).replace("#include <project_vertex>",`#include
     #endif
     vCityPos = (modelMatrix * cp).xyz;
     vCityRel = vCityPos - cameraPosition;
-  }`)}function h(t,o,a){t.onBeforeCompile=e=>{Object.assign(e.uniforms,u),A(e),e.fragmentShader=e.fragmentShader.replace("#include <common>",`#include <common>
-${F}`),a(e)},t.customProgramCacheKey=()=>o,t.needsUpdate=!0}function W(t){t.userData.cityLook||(t.userData.cityLook=!0,h(t,"city-photo-12",o=>{o.fragmentShader=o.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+  }`)}function y(t,o,a){t.onBeforeCompile=e=>{Object.assign(e.uniforms,u),T(e),e.fragmentShader=e.fragmentShader.replace("#include <common>",`#include <common>
+${F}`),a(e)},t.customProgramCacheKey=()=>o,t.needsUpdate=!0}function G(t){t.userData.cityLook||(t.userData.cityLook=!0,y(t,"city-photo-13",o=>{o.fragmentShader=o.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
   {
     vec3 N = cityNormal();
     float up = smoothstep(0.55, 0.85, abs(N.y));
@@ -95,6 +110,7 @@ ${F}`),a(e)},t.customProgramCacheKey=()=>o,t.needsUpdate=!0}function W(t){t.user
         flood = max(flood, nd);   // (no window grid on it)
       }
     }
+    if (uWinGlow > 0.001 && abs(N.y) < 0.35) flood = max(flood, churchMask(vCityPos.xz));   // (a church: no window grid)
     if (uWinGlow > 0.001 && abs(N.y) < 0.35 && flood < 0.99) {
       // the window grid runs along the wall: its direction snapped to 16 steps, the same for every pixel of the wall
       // (taken straight from the normal, the slightest wobble moves the grid metres, ~1 km from the origin)
@@ -116,7 +132,7 @@ ${F}`),a(e)},t.customProgramCacheKey=()=>o,t.needsUpdate=!0}function W(t){t.user
       float glow = mix(uWin * 0.3 * glass, on * rect * glass, near);
       diffuseColor.rgb += windowColor(near > 0.5 ? id : vec2(3.0)) * glow * 1.1 * uWinGlow * (1.0 - flood);
     }
-  }`)}))}const M=`
+  }`)}))}const W=`
 varying float vSeed, vTop;
 float fh(float k) { return fract(sin(vSeed * 91.7 + k * 17.31) * 43758.5453); }
 vec3 pick4(float r, vec3 a, vec3 b, vec3 c, vec3 d) { return r < 0.25 ? a : r < 0.5 ? b : r < 0.75 ? c : d; }
@@ -199,11 +215,11 @@ vec3 facadeLook(vec2 uv, float px, out float win, out vec2 cell) {
   vec3 avg = mix(wall, glassCol, modern ? 0.45 : 0.22);
   return mix(col, avg, smoothstep(0.12, 0.35, px * sc.x));
 }
-`;function D(t,o=!1,a=0){t.userData.cityLook||(t.userData.cityLook=!0,h(t,o?"city-roof-6":`city-facade-6-${a}`,e=>{o||(e.vertexShader=e.vertexShader.replace("#include <common>",`#include <common>
+`;function H(t,o=!1,a=0){t.userData.cityLook||(t.userData.cityLook=!0,y(t,o?"city-roof-7":`city-facade-7-${a}`,e=>{o||(e.vertexShader=e.vertexShader.replace("#include <common>",`#include <common>
 attribute float aSeed, aTop;
 varying float vSeed, vTop;`).replace("#include <begin_vertex>",`#include <begin_vertex>
   vSeed = aSeed; vTop = aTop;`),e.fragmentShader=e.fragmentShader.replace("void main() {",`#define FAMILY ${a}
-${M}
+${W}
 void main() {`));const l=o?"":`#ifdef USE_MAP
   { float px = max(fwidth(vMapUv.x), fwidth(vMapUv.y)); diffuseColor.rgb = facadeLook(vMapUv, px, facadeWin, facadeCell); }
   #endif`;e.fragmentShader=e.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
@@ -218,10 +234,10 @@ void main() {`));const l=o?"":`#ifdef USE_MAP
   if (uWinGlow > 0.001) {
     vec2 id = facadeCell + vec2(vSeed * 517.0, vSeed * 131.0);
     float px = max(fwidth(vMapUv.x), fwidth(vMapUv.y)), near = smoothstep(0.3, 0.12, px);   // as on the photos: no speckles from afar
-    float glow = mix(uWin * 0.2, facadeWin * step(cityHash(id), uWin), near);
+    float glow = mix(uWin * 0.2, facadeWin * step(cityHash(id), uWin), near) * (1.0 - churchMask(vCityPos.xz));
     totalEmissiveRadiance += windowColor(near > 0.5 ? id : vec2(3.0)) * glow * 2.2 * uWinGlow;
   }
-  #endif`))}))}function _(t,o=1,a="ground"){t.userData.cityLook||(t.userData.cityLook=!0,h(t,`city-${a}-3`,e=>{e.fragmentShader=e.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+  #endif`))}))}function U(t,o=1,a="ground"){t.userData.cityLook||(t.userData.cityLook=!0,y(t,`city-${a}-3`,e=>{e.fragmentShader=e.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
   {
     float n = cityNoise(vCityPos.xz * 0.35) * 0.6 + cityNoise(vCityPos.xz * 2.3) * 0.4;
     float cover = clamp(${o.toFixed(2)} + (n - 0.5) * 0.7, 0.0, 1.0);
@@ -236,10 +252,10 @@ void main() {`));const l=o?"":`#ifdef USE_MAP
     diffuseColor.rgb *= mix(vec3(1.0), vec3(1.04, 0.95, 0.78), uFall * lawn);
     diffuseColor.rgb = mix(diffuseColor.rgb, leaf, uFall * drift * (lawn > 0.5 ? 0.85 : 0.35));
     diffuseColor.rgb *= mix(vec3(1.0), vec3(0.94, 1.1, 0.86), uSpring * lawn);`:""}
-  }`)}))}const b=new Set;function B(t,o){const a={uLeafTint:{value:new i.Color(1,1,1)},uLeafAmt:{value:0}};o||(t.onBeforeCompile=e=>{Object.assign(e.uniforms,a),e.fragmentShader=e.fragmentShader.replace("#include <common>",`#include <common>
+  }`)}))}const k=new Set;function O(t,o){const a={uLeafTint:{value:new i.Color(1,1,1)},uLeafAmt:{value:0}};o||(t.onBeforeCompile=e=>{Object.assign(e.uniforms,a),e.fragmentShader=e.fragmentShader.replace("#include <common>",`#include <common>
 uniform vec3 uLeafTint;
 uniform float uLeafAmt;`).replace("#include <color_fragment>",`#include <color_fragment>
-  { float l = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb = mix(diffuseColor.rgb, uLeafTint * (0.45 + 1.1 * l), uLeafAmt); }`)},t.customProgramCacheKey=()=>"leaves-season",t.needsUpdate=!0),b.add([t,o,t.color.clone(),a]),S()}let f="ete",m=!1;const C=[[.98,.45,.08],[.82,.16,.08],[.98,.72,.15],[.9,.32,.06],[.7,.12,.1]];function S(){let t=0;for(const[o,a,e,l]of b){if(a){o.color.copy(e).lerp(new i.Color(14673646),m?.45:0);continue}o.visible=!m;const s=t++;f==="automne"?(l.uLeafTint.value.setRGB(...C[s%C.length]),l.uLeafAmt.value=.92):f==="printemps"?s%3===1?(l.uLeafTint.value.setRGB(1,.55,.72),l.uLeafAmt.value=.8):s%5===3?(l.uLeafTint.value.setRGB(.96,.95,.9),l.uLeafAmt.value=.65):(l.uLeafTint.value.setRGB(.55,.82,.3),l.uLeafAmt.value=.35):l.uLeafAmt.value=0}}function P(t){const o=[[0,.3],[1,.2],[2,.11],[4,.06],[5.5,.12],[6.5,.28],[8,.2],[12,.08],[16,.12],[18,.32],[20,.5],[22,.48],[24,.3]];for(let a=1;a<o.length;a++)if(t<=o[a][0]){const[e,l]=o[a-1],[s,n]=o[a];return l+(n-l)*(t-e)/(s-e)}return .3}function z(){const o=new Float32Array(27e3);for(let n=0;n<9e3*3;n++)o[n]=Math.random();const a=new i.BufferGeometry;a.setAttribute("position",new i.BufferAttribute(o,3));const e={uTime:{value:0},uCam:{value:new i.Vector3},uBox:{value:70},uAlpha:{value:0},uScale:{value:600}},l=new i.ShaderMaterial({uniforms:e,transparent:!0,depthWrite:!1,vertexShader:`
+  { float l = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb = mix(diffuseColor.rgb, uLeafTint * (0.45 + 1.1 * l), uLeafAmt); }`)},t.customProgramCacheKey=()=>"leaves-season",t.needsUpdate=!0),k.add([t,o,t.color.clone(),a]),z()}let m="ete",h=!1;const N=[[.98,.45,.08],[.82,.16,.08],[.98,.72,.15],[.9,.32,.06],[.7,.12,.1]];function z(){let t=0;for(const[o,a,e,l]of k){if(a){o.color.copy(e).lerp(new i.Color(14673646),h?.45:0);continue}o.visible=!h;const r=t++;m==="automne"?(l.uLeafTint.value.setRGB(...N[r%N.length]),l.uLeafAmt.value=.92):m==="printemps"?r%3===1?(l.uLeafTint.value.setRGB(1,.55,.72),l.uLeafAmt.value=.8):r%5===3?(l.uLeafTint.value.setRGB(.96,.95,.9),l.uLeafAmt.value=.65):(l.uLeafTint.value.setRGB(.55,.82,.3),l.uLeafAmt.value=.35):l.uLeafAmt.value=0}}function D(t){const o=[[0,.3],[1,.2],[2,.11],[4,.06],[5.5,.12],[6.5,.28],[8,.2],[12,.08],[16,.12],[18,.32],[20,.5],[22,.48],[24,.3]];for(let a=1;a<o.length;a++)if(t<=o[a][0]){const[e,l]=o[a-1],[r,c]=o[a];return l+(c-l)*(t-e)/(r-e)}return .3}function _(){const o=new Float32Array(27e3);for(let c=0;c<9e3*3;c++)o[c]=Math.random();const a=new i.BufferGeometry;a.setAttribute("position",new i.BufferAttribute(o,3));const e={uTime:{value:0},uCam:{value:new i.Vector3},uBox:{value:70},uAlpha:{value:0},uScale:{value:600}},l=new i.ShaderMaterial({uniforms:e,transparent:!0,depthWrite:!1,vertexShader:`
       uniform float uTime, uBox, uScale; uniform vec3 uCam;
       varying float vFade;
       void main() {
@@ -258,7 +274,7 @@ uniform float uLeafAmt;`).replace("#include <color_fragment>",`#include <color_f
         float d = length(gl_PointCoord - 0.5);
         if (d > 0.5) discard;
         gl_FragColor = vec4(vec3(0.95), (1.0 - d * 2.0) * uAlpha * vFade);
-      }`}),s=new i.Points(a,l);return s.frustumCulled=!1,s.name="snowfall",s.visible=!1,{pts:s,uniforms:e}}function T(){const o=new Float32Array(72e3),a=new Float32Array(12e3*2);for(let c=0;c<12e3;c++){const r=Math.random(),p=Math.random(),d=Math.random();o.set([r,p,d,r,p,d],c*6),a[c*2+1]=1}const e=new i.BufferGeometry;e.setAttribute("position",new i.BufferAttribute(o,3)),e.setAttribute("tail",new i.BufferAttribute(a,1));const l={uTime:{value:0},uCam:{value:new i.Vector3},uBox:{value:40},uAlpha:{value:0}},s=new i.ShaderMaterial({uniforms:l,transparent:!0,depthWrite:!1,vertexShader:`
+      }`}),r=new i.Points(a,l);return r.frustumCulled=!1,r.name="snowfall",r.visible=!1,{pts:r,uniforms:e}}function B(){const o=new Float32Array(72e3),a=new Float32Array(12e3*2);for(let d=0;d<12e3;d++){const p=Math.random(),v=Math.random(),w=Math.random();o.set([p,v,w,p,v,w],d*6),a[d*2+1]=1}const e=new i.BufferGeometry;e.setAttribute("position",new i.BufferAttribute(o,3)),e.setAttribute("tail",new i.BufferAttribute(a,1));const l={uTime:{value:0},uCam:{value:new i.Vector3},uBox:{value:40},uAlpha:{value:0}},r=new i.ShaderMaterial({uniforms:l,transparent:!0,depthWrite:!1,vertexShader:`
       uniform float uTime, uBox; uniform vec3 uCam; attribute float tail;
       varying float vFade;
       void main() {
@@ -271,4 +287,4 @@ uniform float uLeafAmt;`).replace("#include <color_fragment>",`#include <color_f
         vFade = (1.0 - smoothstep(uBox * 0.25, uBox * 0.5, length(p))) * (0.55 + 0.45 * tail);
       }`,fragmentShader:`
       uniform float uAlpha; varying float vFade;
-      void main() { gl_FragColor = vec4(0.8, 0.85, 0.92, uAlpha * vFade); }`}),n=new i.LineSegments(e,s);return n.frustumCulled=!1,n.name="rainfall",n.visible=!1,{lines:n,uniforms:l}}function H(t){const o=z(),a=T();t.add(o.pts,a.lines);let e=0;const l=new i.Color(.25,.27,.37),s=new i.Color(1,.78,.62),n=new i.Color(1,1,1);let c=0;return{objects:[o.pts,a.lines],get rain(){return e},get winter(){return m},get season(){return f},setSeason(r){f=["printemps","ete","automne","hiver"].includes(r)?r:"ete",m=f==="hiver",u.uSnow.value=m?1:0,u.uFall.value=f==="automne"?1:0,u.uSpring.value=f==="printemps"?1:0,S()},setWinter(r){this.setSeason(r?"hiver":"ete")},update(r,p,d,w,x,N){c+=r;const v=d?.day??1,k=d?.dusk??0;u.uPhotoLight.value.copy(l).lerp(n,v).lerp(s,k*.35*v),u.uWin.value=P(p),u.uWinGlow.value=Math.pow(1-v,1.5);const g=m?i.MathUtils.clamp((x-.35)/.3,0,1):0;o.pts.visible=g>.01,o.pts.visible&&(o.uniforms.uTime.value=c,w.getWorldPosition(o.uniforms.uCam.value),o.uniforms.uAlpha.value=g*(.35+.65*Math.max(v,.35)),o.uniforms.uScale.value=N.domElement.height*.7);const y=f==="printemps"||f==="automne",L=m?0:i.MathUtils.clamp((x-(y?.62:.68))/(y?.18:.12),0,1);e+=(L-e)*Math.min(1,r*.5),a.lines.visible=e>.02,a.lines.visible&&(a.uniforms.uTime.value=c,w.getWorldPosition(a.uniforms.uCam.value),a.uniforms.uAlpha.value=e*(.45+.4*Math.max(v,.3)))}}}export{u as U,H as createCityLook,D as patchFacade,_ as patchGround,W as patchPhoto,B as registerLeaves};
+      void main() { gl_FragColor = vec4(0.8, 0.85, 0.92, uAlpha * vFade); }`}),c=new i.LineSegments(e,r);return c.frustumCulled=!1,c.name="rainfall",c.visible=!1,{lines:c,uniforms:l}}function j(t){const o=_(),a=B();t.add(o.pts,a.lines);let e=0;const l=new i.Color(.25,.27,.37),r=new i.Color(1,.78,.62),c=new i.Color(1,1,1);let d=0,p=[],v=0;fetch("world/churches.json",{cache:"no-cache"}).then(s=>s.ok?s.json():[]).then(s=>{p=s,v=1}).catch(()=>{});const w=new i.Vector3;function L(){const s=p.map(n=>[(n[0]-w.x)**2+(n[1]-w.z)**2,n]).sort((n,f)=>n[0]-f[0]).slice(0,8);for(let n=0;n<8;n++){const f=s[n]?.[1];f?(u.uChurch.value[n].set(f[0],f[1],f[2],f[3]),u.uChurchSize.value[n].set(f[4],f[5])):u.uChurchSize.value[n].set(0,0)}}return{objects:[o.pts,a.lines],get rain(){return e},get winter(){return h},get season(){return m},setSeason(s){m=["printemps","ete","automne","hiver"].includes(s)?s:"ete",h=m==="hiver",u.uSnow.value=h?1:0,u.uFall.value=m==="automne"?1:0,u.uSpring.value=m==="printemps"?1:0,z()},setWinter(s){this.setSeason(s?"hiver":"ete")},update(s,n,f,g,b,M){d+=s;const x=f?.day??1,P=f?.dusk??0;u.uPhotoLight.value.copy(l).lerp(c,x).lerp(r,P*.35*x),u.uWin.value=D(n),u.uWinGlow.value=Math.pow(1-x,1.5),v+=s,v>.5&&p.length&&u.uWinGlow.value>.001&&(v=0,g.getWorldPosition(w),L());const C=h?i.MathUtils.clamp((b-.35)/.3,0,1):0;o.pts.visible=C>.01,o.pts.visible&&(o.uniforms.uTime.value=d,g.getWorldPosition(o.uniforms.uCam.value),o.uniforms.uAlpha.value=C*(.35+.65*Math.max(x,.35)),o.uniforms.uScale.value=M.domElement.height*.7);const S=m==="printemps"||m==="automne",A=h?0:i.MathUtils.clamp((b-(S?.62:.68))/(S?.18:.12),0,1);e+=(A-e)*Math.min(1,s*.5),a.lines.visible=e>.02,a.lines.visible&&(a.uniforms.uTime.value=d,g.getWorldPosition(a.uniforms.uCam.value),a.uniforms.uAlpha.value=e*(.45+.4*Math.max(x,.3)))}}}export{u as U,j as createCityLook,H as patchFacade,U as patchGround,G as patchPhoto,O as registerLeaves};
