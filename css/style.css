@@ -169,3 +169,15 @@ body.loading #job, body.splashing #job, body.loading #mission, body.splashing #m
   border: 1px solid rgba(125, 255, 154, 0.25); border-radius: 6px; padding: 5px 9px; text-shadow: 0 0 6px rgba(125, 255, 154, 0.6); text-transform: uppercase; }
 /* the pause menu above the game's labels (the street's name, the phone, the banners) */
 body:not(.splashing) #overlay { z-index: 6; }
+
+/* the Rétro style (look.js mode 3) over the whole screen, the HUD and the menus too: the 3D image gets its colours from
+   the style pass; the faint scanlines and the dark rim are this overlay's, over everything; the text gets its red and
+   blue a hair apart */
+#crt { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 1000; }
+html.retro #crt {
+  display: block;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.35) 100%);
+}
+html.retro body { text-shadow: 0.8px 0 rgba(255, 40, 40, 0.3), -0.8px 0 rgba(40, 170, 255, 0.3); }

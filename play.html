@@ -122,7 +122,7 @@
       <div class="seg"><span>Vue à pied</span><button data-view="fp">Yeux</button><button data-view="tp">3e personne</button></div>
       <div class="seg"><span>Vue de haut</span><button data-top="0">Non</button><button data-top="1">Oui</button></div>
       <div class="seg"><span>Rétroviseur</span><button data-rearview="0">Non</button><button data-rearview="1">Oui</button></div>
-      <div class="seg"><span>Style</span><button data-style="realiste">Réaliste</button><button data-style="bd">BD</button><button data-style="croquis">Croquis</button><button data-style="cel">Cel</button><button data-style="hachures">Hachures</button><button data-style="retro">Rétro</button></div>
+      <div class="seg"><span>Style</span><button data-style="realiste">Sans filtre</button><button data-style="bd">BD</button><button data-style="hachures">Hachures</button><button data-style="retro">Rétro</button></div>
       <div class="seg wide"><span>Personnage</span><button id="pick-avatar" class="avatar-btn"><img id="avatar-img" alt=""><b id="avatar-name"></b><i>Changer de personnage</i></button></div>
       <div class="seg wide"><span>Heure</span><div class="clockset"><button data-dclock="-60">−1 h</button><button data-dclock="-10">−10 min</button><output id="menu-clock">12:00</output><button data-dclock="10">+10 min</button><button data-dclock="60">+1 h</button></div></div>
       <div class="seg"><span>Le temps passe</span><button data-dayspeed="pause">Figée</button><button data-dayspeed="normal">Normale</button><button data-dayspeed="rapide">Rapide</button></div>
@@ -154,6 +154,7 @@
   <button id="btn-menu" class="tbtn">☰</button>
 </div>
 
+<div id="crt" aria-hidden="true"></div>   <!-- the Rétro style over everything, the HUD too (style.css html.retro) -->
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
