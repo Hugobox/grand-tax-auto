@@ -37,8 +37,13 @@ button.ghost { padding: 8px 14px; border: 1px solid #4a4d55; background: rgba(25
 button.ghost:hover { border-color: var(--accent); color: var(--accent); }
 button.ghost.wide { display: block; width: 100%; margin-bottom: 6px; }
 h2.sec { margin: 18px 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
-kbd { display: inline-block; min-width: 16px; padding: 0 6px; border-radius: 5px; background: #3a3d44; border-bottom: 2px solid #26282d; color: var(--fg);
-  font: 600 12px/19px system-ui, sans-serif; text-align: center; }
+/* a key to press: a round 3D button with its letter (a pill for a word: Espace, Échap); keycaps.js makes them */
+kbd { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 1.7em; height: 1.7em;
+  padding: 0 0.5em; margin: 0 0.12em; border-radius: 999px; vertical-align: 0.05em; white-space: nowrap;
+  font: 800 0.78em/1 system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #1c1c1e;
+  background: radial-gradient(circle at 38% 28%, #ffffff 0%, #ece7dd 42%, #b9b2a4 100%);
+  box-shadow: 0 0.14em 0 #77716a, 0 0.22em 0.35em rgba(0, 0, 0, 0.5), inset 0 -0.12em 0.18em rgba(0, 0, 0, 0.18), inset 0 0.1em 0.1em rgba(255, 255, 255, 0.9);
+  text-shadow: none; position: relative; top: -0.08em; }
 
 #teleports { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 #teleports button { text-align: left; padding: 8px 10px; border: 1px solid #3e4148; background: #25282e; color: var(--fg); border-radius: 9px; cursor: pointer;
@@ -124,7 +129,8 @@ body.touch #btn-menu { display: none; }   /* (touch.js's top buttons have the me
   transition: opacity 0.35s, transform 0.35s; }
 #splashtip.in { opacity: 1; transform: none; }
 #splashtip b { color: #e8b04a; text-transform: uppercase; font-size: 12px; letter-spacing: 0.12em; margin-right: 10px; }
-#splashtip kbd { font-size: 12px; }
+#splashtip kbd { font-size: 13px; }
+#splashradio { max-width: 980px; margin: 6px auto 0; font-size: 13px; letter-spacing: 0.04em; color: #e8b04a; cursor: pointer; user-select: none; }
 #splash img, #splash .bg { animation: sp-zoom 40s ease-out forwards; }
 @keyframes sp-zoom { from { scale: 1; } to { scale: 1.08; } }
 body.loading #overlay { display: none; }
