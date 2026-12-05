@@ -1,4 +1,4 @@
-import*as e from"three";const n=new e.Scene;n.matrixWorldAutoUpdate=!1;const o=new Set,v={active:!1,setActive(t){if(t=!!t,t!==this.active){this.active=t;for(const r of o)r(t)}},watch(t){return o.add(t),()=>o.delete(t)}},a=11,c=8,i=.3,d=new e.BoxGeometry(1,1,1),l={tDepth:{value:null},resolution:{value:new e.Vector2(1,1)},projInv:{value:new e.Matrix4},viewInv:{value:new e.Matrix4},fogNear:{value:300},fogFar:{value:3200},lampColor:{value:new e.Color(1,.73,.43).multiplyScalar(1.6)}},p=new e.ShaderMaterial({uniforms:l,side:e.BackSide,depthTest:!1,depthWrite:!1,transparent:!0,blending:e.AdditiveBlending,vertexShader:`
+import*as e from"three";const r=new e.Scene;r.matrixWorldAutoUpdate=!1;const o=new Set,v={active:!1,setActive(t){if(t=!!t,t!==this.active){this.active=t;for(const n of o)n(t)}},watch(t){return o.add(t),()=>o.delete(t)}},a=11,d=8,i=.3,s=new e.BoxGeometry(1,1,1),l={tDepth:{value:null},resolution:{value:new e.Vector2(1,1)},projInv:{value:new e.Matrix4},viewInv:{value:new e.Matrix4},fogNear:{value:300},fogFar:{value:3200},lampColor:{value:new e.Color(1,.73,.43).multiplyScalar(1.6)}},p=new e.ShaderMaterial({uniforms:l,side:e.BackSide,depthTest:!1,depthWrite:!1,transparent:!0,blending:e.AdditiveBlending,vertexShader:`
     varying vec3 vHead;
     void main() {
       vHead = (modelMatrix * instanceMatrix * vec4(0.0, 0.5, 0.0, 1.0)).xyz - vec3(0.0, ${i.toFixed(2)}, 0.0);
@@ -31,7 +31,10 @@ import*as e from"three";const n=new e.Scene;n.matrixWorldAutoUpdate=!1;const o=n
       // the cone: by the tangent of the angle from straight down (the pool ~10 m wide on the street), and some spill
       float tn = length(L.xz) / L.y;
       float cone = exp(-tn * tn / 0.45) + 0.12 * exp(-tn * tn / 2.0);
-      float fall = min(49.0 / (dist * dist), 2.5) * (1.0 - smoothstep(${(a-2).toFixed(1)}, ${a.toFixed(1)}, dist));
+      // by the distance, not too bright right by the head (a wall against the lamp), fading out at the reach's end and
+      // up toward the head's height (no hard line along a wall there)
+      float fall = min(49.0 / (dist * dist), 1.4) * (1.0 - smoothstep(${(a-3).toFixed(1)}, ${a.toFixed(1)}, dist))
+        * smoothstep(0.15, 1.2, vHead.y - p.y);
       float fog = 1.0 - smoothstep(fogNear, fogFar, distance(eye, p));
       gl_FragColor = vec4(lampColor * (cone * fall * ndl * fog), 1.0);
-    }`});export{c as HALF,a as REACH,i as TOP,d as lampBox,p as lampMaterial,n as lampScene,l as lampUniforms,v as lampVolumes};
+    }`});export{d as HALF,a as REACH,i as TOP,s as lampBox,p as lampMaterial,r as lampScene,l as lampUniforms,v as lampVolumes};
