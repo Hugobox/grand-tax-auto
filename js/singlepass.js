@@ -1,0 +1,1 @@
+import*as t from"three";Object.defineProperty(t.Material.prototype,"forceSinglePass",{configurable:!0,get(){return this._singlePass===!0||this.transparent===!0&&this.depthWrite===!1},set(e){this._singlePass=e===!0}});
