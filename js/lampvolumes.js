@@ -1,12 +1,13 @@
-import*as e from"three";const i=new e.Scene;i.matrixWorldAutoUpdate=!1;const o=new Set,s={active:!1,setActive(t){if(t=!!t,t!==this.active){this.active=t;for(const n of o)n(t)}},watch(t){return o.add(t),()=>o.delete(t)}},a=11,c=8,r=.3,d=new e.BoxGeometry(1,1,1),l={tDepth:{value:null},resolution:{value:new e.Vector2(1,1)},projInv:{value:new e.Matrix4},viewInv:{value:new e.Matrix4},fogNear:{value:300},fogFar:{value:3200},lampColor:{value:new e.Color(1,.73,.43).multiplyScalar(1.6)}},v=new e.ShaderMaterial({uniforms:l,side:e.BackSide,depthTest:!1,depthWrite:!1,transparent:!0,blending:e.AdditiveBlending,vertexShader:`
+import*as e from"three";import{casterUniforms as r,CASTER_GLSL as i}from"./nightshadow.js";const l=new e.Scene;l.matrixWorldAutoUpdate=!1;const o=new Set,v={active:!1,setActive(t){if(t=!!t,t!==this.active){this.active=t;for(const n of o)n(t)}},watch(t){return o.add(t),()=>o.delete(t)}},a=11,p=8,s=.3,h=new e.BoxGeometry(1,1,1),c={tDepth:{value:null},resolution:{value:new e.Vector2(1,1)},projInv:{value:new e.Matrix4},viewInv:{value:new e.Matrix4},fogNear:{value:300},fogFar:{value:3200},lampColor:{value:new e.Color(1,.73,.43).multiplyScalar(1.6)},...r},f=new e.ShaderMaterial({uniforms:c,side:e.BackSide,depthTest:!1,depthWrite:!1,transparent:!0,blending:e.AdditiveBlending,vertexShader:`
     varying vec3 vHead;
     void main() {
-      vHead = (modelMatrix * instanceMatrix * vec4(0.0, 0.5, 0.0, 1.0)).xyz - vec3(0.0, ${r.toFixed(2)}, 0.0);
+      vHead = (modelMatrix * instanceMatrix * vec4(0.0, 0.5, 0.0, 1.0)).xyz - vec3(0.0, ${s.toFixed(2)}, 0.0);
       gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
     }`,fragmentShader:`
     uniform sampler2D tDepth; uniform vec2 resolution; uniform mat4 projInv, viewInv;
     uniform float fogNear, fogFar; uniform vec3 lampColor;
     varying vec3 vHead;
+    ${i}
     // the depth read texel by texel (this buffer is half size: a pixel's own point falls between four of the depth's
     // texels, and a neighbour sampled one texel off could round back onto the same one: no slope there, rows of lines)
     vec3 at(ivec2 q) {
@@ -41,5 +42,5 @@ import*as e from"three";const i=new e.Scene;i.matrixWorldAutoUpdate=!1;const o=n
       float fall = min(49.0 / (dist * dist), 1.4) * (1.0 - smoothstep(${(a-3).toFixed(1)}, ${a.toFixed(1)}, dist))
         * smoothstep(0.15, 1.2, vHead.y - p.y);
       float fog = 1.0 - smoothstep(fogNear, fogFar, distance(eye, p));
-      gl_FragColor = vec4(lampColor * (cone * fall * ndl * fog), 1.0);
-    }`});export{c as HALF,a as REACH,r as TOP,d as lampBox,v as lampMaterial,i as lampScene,l as lampUniforms,s as lampVolumes};
+      gl_FragColor = vec4(lampColor * (cone * fall * ndl * fog * casterVis(p, vHead)), 1.0);   // (the player's shadow)
+    }`});export{p as HALF,a as REACH,s as TOP,h as lampBox,f as lampMaterial,l as lampScene,c as lampUniforms,v as lampVolumes};
