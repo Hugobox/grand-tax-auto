@@ -1,29 +1,34 @@
-import*as e from"three";const r=new e.Scene;r.matrixWorldAutoUpdate=!1;const o=new Set,v={active:!1,setActive(t){if(t=!!t,t!==this.active){this.active=t;for(const n of o)n(t)}},watch(t){return o.add(t),()=>o.delete(t)}},a=11,d=8,i=.3,s=new e.BoxGeometry(1,1,1),l={tDepth:{value:null},resolution:{value:new e.Vector2(1,1)},projInv:{value:new e.Matrix4},viewInv:{value:new e.Matrix4},fogNear:{value:300},fogFar:{value:3200},lampColor:{value:new e.Color(1,.73,.43).multiplyScalar(1.6)}},p=new e.ShaderMaterial({uniforms:l,side:e.BackSide,depthTest:!1,depthWrite:!1,transparent:!0,blending:e.AdditiveBlending,vertexShader:`
+import*as e from"three";const i=new e.Scene;i.matrixWorldAutoUpdate=!1;const o=new Set,s={active:!1,setActive(t){if(t=!!t,t!==this.active){this.active=t;for(const n of o)n(t)}},watch(t){return o.add(t),()=>o.delete(t)}},a=11,c=8,r=.3,d=new e.BoxGeometry(1,1,1),l={tDepth:{value:null},resolution:{value:new e.Vector2(1,1)},projInv:{value:new e.Matrix4},viewInv:{value:new e.Matrix4},fogNear:{value:300},fogFar:{value:3200},lampColor:{value:new e.Color(1,.73,.43).multiplyScalar(1.6)}},v=new e.ShaderMaterial({uniforms:l,side:e.BackSide,depthTest:!1,depthWrite:!1,transparent:!0,blending:e.AdditiveBlending,vertexShader:`
     varying vec3 vHead;
     void main() {
-      vHead = (modelMatrix * instanceMatrix * vec4(0.0, 0.5, 0.0, 1.0)).xyz - vec3(0.0, ${i.toFixed(2)}, 0.0);
+      vHead = (modelMatrix * instanceMatrix * vec4(0.0, 0.5, 0.0, 1.0)).xyz - vec3(0.0, ${r.toFixed(2)}, 0.0);
       gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
     }`,fragmentShader:`
     uniform sampler2D tDepth; uniform vec2 resolution; uniform mat4 projInv, viewInv;
     uniform float fogNear, fogFar; uniform vec3 lampColor;
     varying vec3 vHead;
-    vec3 at(vec2 uv) {
-      float d = texture2D(tDepth, uv).x;
+    // the depth read texel by texel (this buffer is half size: a pixel's own point falls between four of the depth's
+    // texels, and a neighbour sampled one texel off could round back onto the same one: no slope there, rows of lines)
+    vec3 at(ivec2 q) {
+      ivec2 ts = textureSize(tDepth, 0);
+      q = clamp(q, ivec2(0), ts - 1);
+      float d = texelFetch(tDepth, q, 0).x;
+      vec2 uv = (vec2(q) + 0.5) / vec2(ts);
       vec4 v = projInv * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);
       return (viewInv * vec4(v.xyz / v.w, 1.0)).xyz;
     }
     void main() {
-      vec2 uv = gl_FragCoord.xy / resolution;
-      if (texture2D(tDepth, uv).x >= 1.0) discard;   // (the sky)
-      vec3 p = at(uv), L = vHead - p;
+      ivec2 q = ivec2(gl_FragCoord.xy / resolution * vec2(textureSize(tDepth, 0)));
+      if (texelFetch(tDepth, q, 0).x >= 1.0) discard;   // (the sky)
+      vec3 p = at(q), L = vHead - p;
       float dist = length(L);
       if (dist > ${a.toFixed(1)} || L.y <= 0.05) discard;   // out of reach, or above the head
       // the surface's facing from the depth around: the nearer neighbour on each axis (no seams at silhouettes)
-      vec2 px = 1.0 / vec2(textureSize(tDepth, 0));
-      vec3 l = at(uv - vec2(px.x, 0.0)), r = at(uv + vec2(px.x, 0.0)), b = at(uv - vec2(0.0, px.y)), t = at(uv + vec2(0.0, px.y));
+      vec3 l = at(q - ivec2(1, 0)), r = at(q + ivec2(1, 0)), b = at(q - ivec2(0, 1)), t = at(q + ivec2(0, 1));
       vec3 dx = dot(p - l, p - l) < dot(r - p, r - p) ? p - l : r - p;
       vec3 dy = dot(p - b, p - b) < dot(t - p, t - p) ? p - b : t - p;
-      vec3 n = normalize(cross(dx, dy));
+      vec3 c = cross(dx, dy);
+      vec3 n = dot(c, c) > 1e-14 ? normalize(c) : vec3(0.0, 1.0, 0.0);
       vec3 eye = (viewInv * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
       if (dot(n, eye - p) < 0.0) n = -n;
       L /= dist;
@@ -37,4 +42,4 @@ import*as e from"three";const r=new e.Scene;r.matrixWorldAutoUpdate=!1;const o=n
         * smoothstep(0.15, 1.2, vHead.y - p.y);
       float fog = 1.0 - smoothstep(fogNear, fogFar, distance(eye, p));
       gl_FragColor = vec4(lampColor * (cone * fall * ndl * fog), 1.0);
-    }`});export{d as HALF,a as REACH,i as TOP,s as lampBox,p as lampMaterial,r as lampScene,l as lampUniforms,v as lampVolumes};
+    }`});export{c as HALF,a as REACH,r as TOP,d as lampBox,v as lampMaterial,i as lampScene,l as lampUniforms,s as lampVolumes};

@@ -174,10 +174,12 @@ body:not(.splashing) #overlay { z-index: 6; }
    the style pass; the faint scanlines and the dark rim are this overlay's, over everything; the text gets its red and
    blue a hair apart */
 #crt { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 1000; }
+/* the scanlines in the screen's own pixels (--dpx: one of them, main.js; with the display scaled 125 or 150 %, lines in
+   CSS pixels land between the screen's and come out uneven: moiré bands on anything bright) */
 html.retro #crt {
   display: block;
   background:
-    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 0 var(--dpx, 1px), transparent var(--dpx, 1px) calc(3 * var(--dpx, 1px))),
     radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.35) 100%);
 }
 html.retro body { text-shadow: 0.8px 0 rgba(255, 40, 40, 0.3), -0.8px 0 rgba(40, 170, 255, 0.3); }
