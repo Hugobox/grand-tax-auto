@@ -60,10 +60,10 @@ varying vec3 vCityPos, vCityRel;`).replace("#include <project_vertex>",`#include
     vCityPos = (modelMatrix * cp).xyz;
     vCityRel = vCityPos - cameraPosition;
   }`)}function y(t,e,a){t.onBeforeCompile=o=>{Object.assign(o.uniforms,u),T(o),o.fragmentShader=o.fragmentShader.replace("#include <common>",`#include <common>
-${F}`),a(o)},t.customProgramCacheKey=()=>e,t.needsUpdate=!0}function R(t){t.userData.cityLook||(t.userData.cityLook=!0,y(t,"city-photo-14",e=>{e.vertexShader=e.vertexShader.replace("#include <common>",`#include <common>
-attribute vec2 aRun;
-varying vec2 vRun;`).replace("#include <begin_vertex>",`#include <begin_vertex>
-  vRun = aRun;`),e.fragmentShader=e.fragmentShader.replace("void main() {",`varying vec2 vRun;
+${F}`),a(o)},t.customProgramCacheKey=()=>e,t.needsUpdate=!0}function R(t){t.userData.cityLook||(t.userData.cityLook=!0,y(t,"city-photo-15",e=>{e.vertexShader=e.vertexShader.replace("#include <common>",`#include <common>
+attribute vec4 aRun;
+varying vec4 vRun;`).replace("#include <begin_vertex>",`#include <begin_vertex>
+  vRun = aRun;`),e.fragmentShader=e.fragmentShader.replace("void main() {",`varying vec4 vRun;
 void main() {`),e.fragmentShader=e.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
   {
     vec3 N = cityNormal();
@@ -126,12 +126,14 @@ void main() {`),e.fragmentShader=e.fragmentShader.replace("#include <map_fragmen
       float px = max(fwidth(cell.x), fwidth(cell.y)), e = clamp(px * 1.5, 0.01, 0.2);
       float rect = smoothstep(0.2, 0.2 + e, f.x) * smoothstep(0.8, 0.8 - e, f.x) * smoothstep(0.26, 0.26 + e, f.y) * smoothstep(0.84, 0.84 - e, f.y);
       float on = step(cityHash(id), uWin);
-      // no window across a corner: the whole window on its stretch of wall (vRun, along the grid's line taken one way
-      // round: k and k + 8 face each other; none known: anywhere)
+      // no window across an edge: the whole window on its stretch of wall (vRun.xy: its ends along the grid's line taken
+      // one way round, k and k + 8 face each other; vRun.zw: the wall's foot and top there), clear of the corners, of the
+      // roof line and of the ground (none known: anywhere)
       if (vRun.y > vRun.x) {
-        float s = mod(k + 16.0, 16.0) < 8.0 ? 1.0 : -1.0, c = floor(cell.x);
+        float s = mod(k + 16.0, 16.0) < 8.0 ? 1.0 : -1.0, c = floor(cell.x), r = floor(cell.y);
         float a = s * (c + 0.2) * 3.4, b = s * (c + 0.8) * 3.4;
-        on *= step(vRun.x + 0.15, min(a, b)) * step(max(a, b), vRun.y - 0.15);
+        float sill = (r + 0.26) * 3.1 - 0.6, lintel = (r + 0.84) * 3.1 - 0.6;
+        on *= step(vRun.x + 0.15, min(a, b)) * step(max(a, b), vRun.y - 0.15) * step(vRun.z + 0.3, sill) * step(lintel, vRun.w - 0.45);
       }
       // the real windows: dark in the photo, judged on a blurred sample (texel by texel it would sparkle)
       float glass = 0.7;
@@ -145,6 +147,7 @@ void main() {`),e.fragmentShader=e.fragmentShader.replace("#include <map_fragmen
     }
   }`)}))}const W=`
 varying float vSeed, vTop;
+varying vec2 vSpan;   // the wall's two ends in its UVs (world.js facadeSeeds: aSpan)
 // the wall's seed snapped back to its 1/4096 step (world.js facadeSeeds): interpolated over a long wall's triangle the
 // varying drifts a little, and the hash below magnifies that into a different window size from one pixel to the next
 float facadeSeed() { return floor(vSeed * 4096.0 + 0.5) / 4096.0; }
@@ -189,6 +192,7 @@ vec3 facadeLook(vec2 uv, float px, out float win, out vec2 cell) {
   float glass = smoothstep(x0 + fw, x0 + fw + e, f.x) * smoothstep(x1 - fw, x1 - fw - e, f.x) * smoothstep(y0 + fw, y0 + fw + e, f.y) * smoothstep(y1 - fw, y1 - fw - e, f.y);
   if (!shop && fh(9.0) < 0.55) glass *= smoothstep(0.012, 0.012 + e, abs(f.x - 0.5));   // paired: a mullion
   if (fromTop < 0.35 && !shop) { box = 0.0; glass = 0.0; }   // (no window cut by the roof line)
+  if (vSpan.y > vSpan.x && (step(vSpan.x + 0.05, (cell.x + x0) / sc.x) * step((cell.x + x1) / sc.x, vSpan.y - 0.05)) < 0.5) { box = 0.0; glass = 0.0; }   // (nor by a corner)
 #if FAMILY == 0
   // stone lintel and sill
   if (!shop && fh(10.0) < 0.65) {
@@ -229,10 +233,12 @@ vec3 facadeLook(vec2 uv, float px, out float win, out vec2 cell) {
   vec3 avg = mix(wall, glassCol, modern ? 0.45 : 0.22);
   return mix(col, avg, smoothstep(0.12, 0.35, px * sc.x));
 }
-`;function G(t,e=!1,a=0){t.userData.cityLook||(t.userData.cityLook=!0,y(t,e?"city-roof-7":`city-facade-8-${a}`,o=>{e||(o.vertexShader=o.vertexShader.replace("#include <common>",`#include <common>
+`;function U(t,e=!1,a=0){t.userData.cityLook||(t.userData.cityLook=!0,y(t,e?"city-roof-7":`city-facade-9-${a}`,o=>{e||(o.vertexShader=o.vertexShader.replace("#include <common>",`#include <common>
 attribute float aSeed, aTop;
-varying float vSeed, vTop;`).replace("#include <begin_vertex>",`#include <begin_vertex>
-  vSeed = aSeed; vTop = aTop;`),o.fragmentShader=o.fragmentShader.replace("void main() {",`#define FAMILY ${a}
+attribute vec2 aSpan;
+varying float vSeed, vTop;
+varying vec2 vSpan;`).replace("#include <begin_vertex>",`#include <begin_vertex>
+  vSeed = aSeed; vTop = aTop; vSpan = aSpan;`),o.fragmentShader=o.fragmentShader.replace("void main() {",`#define FAMILY ${a}
 ${W}
 void main() {`));const l=e?"":`#ifdef USE_MAP
   { float px = max(fwidth(vMapUv.x), fwidth(vMapUv.y)); diffuseColor.rgb = facadeLook(vMapUv, px, facadeWin, facadeCell); }
@@ -251,7 +257,7 @@ void main() {`));const l=e?"":`#ifdef USE_MAP
     float glow = mix(uWin * 0.2, facadeWin * step(cityHash(id), uWin), near) * (1.0 - churchMask(vCityPos.xz));
     totalEmissiveRadiance += windowColor(near > 0.5 ? id : vec2(3.0)) * glow * 2.2 * uWinGlow;
   }
-  #endif`))}))}function H(t,e=1,a="ground"){t.userData.cityLook||(t.userData.cityLook=!0,y(t,`city-${a}-3`,o=>{o.fragmentShader=o.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+  #endif`))}))}function G(t,e=1,a="ground"){t.userData.cityLook||(t.userData.cityLook=!0,y(t,`city-${a}-3`,o=>{o.fragmentShader=o.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
   {
     float n = cityNoise(vCityPos.xz * 0.35) * 0.6 + cityNoise(vCityPos.xz * 2.3) * 0.4;
     float cover = clamp(${e.toFixed(2)} + (n - 0.5) * 0.7, 0.0, 1.0);
@@ -266,7 +272,7 @@ void main() {`));const l=e?"":`#ifdef USE_MAP
     diffuseColor.rgb *= mix(vec3(1.0), vec3(1.04, 0.95, 0.78), uFall * lawn);
     diffuseColor.rgb = mix(diffuseColor.rgb, leaf, uFall * drift * (lawn > 0.5 ? 0.85 : 0.35));
     diffuseColor.rgb *= mix(vec3(1.0), vec3(0.94, 1.1, 0.86), uSpring * lawn);`:""}
-  }`)}))}const k=new Set;function U(t,e){const a={uLeafTint:{value:new i.Color(1,1,1)},uLeafAmt:{value:0}};e||(t.onBeforeCompile=o=>{Object.assign(o.uniforms,a),o.fragmentShader=o.fragmentShader.replace("#include <common>",`#include <common>
+  }`)}))}const k=new Set;function H(t,e){const a={uLeafTint:{value:new i.Color(1,1,1)},uLeafAmt:{value:0}};e||(t.onBeforeCompile=o=>{Object.assign(o.uniforms,a),o.fragmentShader=o.fragmentShader.replace("#include <common>",`#include <common>
 uniform vec3 uLeafTint;
 uniform float uLeafAmt;`).replace("#include <color_fragment>",`#include <color_fragment>
   { float l = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb = mix(diffuseColor.rgb, uLeafTint * (0.45 + 1.1 * l), uLeafAmt); }`)},t.customProgramCacheKey=()=>"leaves-season",t.needsUpdate=!0),k.add([t,e,t.color.clone(),a]),z()}let d="ete",h=!1;const N=[[.98,.45,.08],[.82,.16,.08],[.98,.72,.15],[.9,.32,.06],[.7,.12,.1]];function z(){let t=0;for(const[e,a,o,l]of k){if(a){e.color.copy(o).lerp(new i.Color(14673646),h?.45:0);continue}e.visible=!h;const s=t++;d==="automne"?(l.uLeafTint.value.setRGB(...N[s%N.length]),l.uLeafAmt.value=.92):d==="printemps"?s%3===1?(l.uLeafTint.value.setRGB(1,.55,.72),l.uLeafAmt.value=.8):s%5===3?(l.uLeafTint.value.setRGB(.96,.95,.9),l.uLeafAmt.value=.65):(l.uLeafTint.value.setRGB(.55,.82,.3),l.uLeafAmt.value=.35):l.uLeafAmt.value=0}}function _(t){const e=[[0,.3],[1,.2],[2,.11],[4,.06],[5.5,.12],[6.5,.28],[8,.2],[12,.08],[16,.12],[18,.32],[20,.5],[22,.48],[24,.3]];for(let a=1;a<e.length;a++)if(t<=e[a][0]){const[o,l]=e[a-1],[s,c]=e[a];return l+(c-l)*(t-o)/(s-o)}return .3}function D(){const e=new Float32Array(27e3);for(let c=0;c<9e3*3;c++)e[c]=Math.random();const a=new i.BufferGeometry;a.setAttribute("position",new i.BufferAttribute(e,3));const o={uTime:{value:0},uCam:{value:new i.Vector3},uBox:{value:70},uAlpha:{value:0},uScale:{value:600}},l=new i.ShaderMaterial({uniforms:o,transparent:!0,depthWrite:!1,vertexShader:`
@@ -301,4 +307,4 @@ uniform float uLeafAmt;`).replace("#include <color_fragment>",`#include <color_f
         vFade = (1.0 - smoothstep(uBox * 0.25, uBox * 0.5, length(p))) * (0.55 + 0.45 * tail);
       }`,fragmentShader:`
       uniform float uAlpha; varying float vFade;
-      void main() { gl_FragColor = vec4(0.8, 0.85, 0.92, uAlpha * vFade); }`}),c=new i.LineSegments(o,s);return c.frustumCulled=!1,c.name="rainfall",c.visible=!1,{lines:c,uniforms:l}}function O(t){const e=D(),a=B();t.add(e.pts,a.lines);let o=0;const l=new i.Color(.25,.27,.37),s=new i.Color(1,.78,.62),c=new i.Color(1,1,1);let m=0,p=[],v=0;fetch("world/churches.json",{cache:"no-cache"}).then(n=>n.ok?n.json():[]).then(n=>{p=n,v=1}).catch(()=>{});const w=new i.Vector3;function L(){const n=p.map(r=>[(r[0]-w.x)**2+(r[1]-w.z)**2,r]).sort((r,f)=>r[0]-f[0]).slice(0,8);for(let r=0;r<8;r++){const f=n[r]?.[1];f?(u.uChurch.value[r].set(f[0],f[1],f[2],f[3]),u.uChurchSize.value[r].set(f[4],f[5])):u.uChurchSize.value[r].set(0,0)}}return{objects:[e.pts,a.lines],get rain(){return o},get winter(){return h},get season(){return d},setSeason(n){d=["printemps","ete","automne","hiver"].includes(n)?n:"ete",h=d==="hiver",u.uSnow.value=h?1:0,u.uFall.value=d==="automne"?1:0,u.uSpring.value=d==="printemps"?1:0,z()},setWinter(n){this.setSeason(n?"hiver":"ete")},update(n,r,f,g,b,M){m+=n;const x=f?.day??1,P=f?.dusk??0;u.uPhotoLight.value.copy(l).lerp(c,x).lerp(s,P*.35*x),u.uWin.value=_(r),u.uWinGlow.value=Math.pow(1-x,1.5),v+=n,v>.5&&p.length&&u.uWinGlow.value>.001&&(v=0,g.getWorldPosition(w),L());const C=h?i.MathUtils.clamp((b-.35)/.3,0,1):0;e.pts.visible=C>.01,e.pts.visible&&(e.uniforms.uTime.value=m,g.getWorldPosition(e.uniforms.uCam.value),e.uniforms.uAlpha.value=C*(.35+.65*Math.max(x,.35)),e.uniforms.uScale.value=M.domElement.height*.7);const S=d==="printemps"||d==="automne",A=h?0:i.MathUtils.clamp((b-(S?.62:.68))/(S?.18:.12),0,1);o+=(A-o)*Math.min(1,n*.5),a.lines.visible=o>.02,a.lines.visible&&(a.uniforms.uTime.value=m,g.getWorldPosition(a.uniforms.uCam.value),a.uniforms.uAlpha.value=o*(.45+.4*Math.max(x,.3)))}}}export{u as U,O as createCityLook,G as patchFacade,H as patchGround,R as patchPhoto,U as registerLeaves};
+      void main() { gl_FragColor = vec4(0.8, 0.85, 0.92, uAlpha * vFade); }`}),c=new i.LineSegments(o,s);return c.frustumCulled=!1,c.name="rainfall",c.visible=!1,{lines:c,uniforms:l}}function j(t){const e=D(),a=B();t.add(e.pts,a.lines);let o=0;const l=new i.Color(.25,.27,.37),s=new i.Color(1,.78,.62),c=new i.Color(1,1,1);let m=0,p=[],v=0;fetch("world/churches.json",{cache:"no-cache"}).then(n=>n.ok?n.json():[]).then(n=>{p=n,v=1}).catch(()=>{});const w=new i.Vector3;function L(){const n=p.map(r=>[(r[0]-w.x)**2+(r[1]-w.z)**2,r]).sort((r,f)=>r[0]-f[0]).slice(0,8);for(let r=0;r<8;r++){const f=n[r]?.[1];f?(u.uChurch.value[r].set(f[0],f[1],f[2],f[3]),u.uChurchSize.value[r].set(f[4],f[5])):u.uChurchSize.value[r].set(0,0)}}return{objects:[e.pts,a.lines],get rain(){return o},get winter(){return h},get season(){return d},setSeason(n){d=["printemps","ete","automne","hiver"].includes(n)?n:"ete",h=d==="hiver",u.uSnow.value=h?1:0,u.uFall.value=d==="automne"?1:0,u.uSpring.value=d==="printemps"?1:0,z()},setWinter(n){this.setSeason(n?"hiver":"ete")},update(n,r,f,g,b,M){m+=n;const x=f?.day??1,P=f?.dusk??0;u.uPhotoLight.value.copy(l).lerp(c,x).lerp(s,P*.35*x),u.uWin.value=_(r),u.uWinGlow.value=Math.pow(1-x,1.5),v+=n,v>.5&&p.length&&u.uWinGlow.value>.001&&(v=0,g.getWorldPosition(w),L());const S=h?i.MathUtils.clamp((b-.35)/.3,0,1):0;e.pts.visible=S>.01,e.pts.visible&&(e.uniforms.uTime.value=m,g.getWorldPosition(e.uniforms.uCam.value),e.uniforms.uAlpha.value=S*(.35+.65*Math.max(x,.35)),e.uniforms.uScale.value=M.domElement.height*.7);const C=d==="printemps"||d==="automne",A=h?0:i.MathUtils.clamp((b-(C?.62:.68))/(C?.18:.12),0,1);o+=(A-o)*Math.min(1,n*.5),a.lines.visible=o>.02,a.lines.visible&&(a.uniforms.uTime.value=m,g.getWorldPosition(a.uniforms.uCam.value),a.uniforms.uAlpha.value=o*(.45+.4*Math.max(x,.3)))}}}export{u as U,j as createCityLook,U as patchFacade,G as patchGround,R as patchPhoto,H as registerLeaves};
