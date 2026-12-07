@@ -1,0 +1,1 @@
+self.onmessage=async({data:{id:s,buf:a,type:t,opts:c}})=>{try{const e=await createImageBitmap(new Blob([a],{type:t}),c);self.postMessage({id:s,bmp:e},[e])}catch(e){self.postMessage({id:s,err:String(e)})}};
