@@ -11,7 +11,7 @@
 <meta property="og:image" content="img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d0f13">
-<link rel="preload" as="image" href="img/shots/h_heli.webp">
+<link rel="preload" as="image" href="img/shots/h_pvm.webp">
 <script>
   // the language: ?lang=, then the visitor's earlier choice, then French
   (function () {
@@ -66,14 +66,14 @@
   .btn svg { width: 18px; height: 18px; }
   .btn.small { padding: 8px 16px; font-size: 14px; box-shadow: 0 3px 0 #a88600; flex: none; }
 
-  /* hero: the city from the helicopter, the title over it */
+  /* hero: downtown at night from the mountain, Place Ville Marie's beams over it, the title over it */
   .hero { position: relative; min-height: min(88vh, 900px); display: grid; align-items: end; overflow: hidden; background: #000; }
-  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; }   /* (the Oratoire and the arrest in the middle) */
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }   /* (the skyline and the beams in the middle) */
   .hero::before { content: ""; position: absolute; inset: 0; z-index: 1;
     background: linear-gradient(180deg, rgba(13,15,19,.15) 0%, rgba(13,15,19,0) 30%, rgba(13,15,19,0) 90%, var(--bg) 100%),
-      linear-gradient(90deg, rgba(13,15,19,.6) 0%, rgba(13,15,19,.25) 40%, rgba(13,15,19,0) 60%); }   /* (the arrest stays visible: only a scrim behind the text, left) */   /* (no halftone over the screenshot: it read as a grid on the night sky) */
+      linear-gradient(90deg, rgba(13,15,19,.6) 0%, rgba(13,15,19,.25) 40%, rgba(13,15,19,0) 60%); }   /* (only a scrim behind the text, left) */   /* (no halftone over the screenshot: it read as a grid on the night sky) */
   .hero .wrap { position: relative; z-index: 2; padding-top: 120px; padding-bottom: 56px; width: 100%; }
-  .hero h1 { margin: 0; font-size: clamp(56px, 6.6vw, 100px); line-height: .9; color: var(--royal);   /* (small enough to stay left of the Oratoire) */
+  .hero h1 { margin: 0; font-size: clamp(56px, 6.6vw, 100px); line-height: .9; color: var(--royal);
     -webkit-text-stroke: 2px #000; text-shadow: 6px 6px 0 #000, 0 0 40px rgba(0,0,0,.5); transform: rotate(-3deg); transform-origin: left bottom; }
   .hero .tag { font-size: clamp(24px, 3vw, 36px); font-weight: 900; max-width: 560px; line-height: 1.15; margin: 22px 0 26px; letter-spacing: -.3px; text-wrap: balance; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
   .hero .meta { color: #d0d5de; font-size: 14px; margin: 18px 0 0; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
@@ -198,7 +198,7 @@
 
 <main>
 <div class="hero">
-  <img src="img/shots/h_heli.webp" alt="" fetchpriority="high">
+  <img src="img/shots/h_pvm.webp" alt="" fetchpriority="high">
   <div class="wrap">
     <h1 class="graff">Royal City</h1>
     <p class="tag">
@@ -213,7 +213,7 @@
       <span lang="en"><b>Free</b>, in your browser, no install, no account · keyboard and mouse recommended · in French</span>
     </p>
   </div>
-  <p class="cap"><span lang="fr">Dans le jeu : arrestation devant l’Oratoire Saint-Joseph</span><span lang="en">In the game: busted outside Saint Joseph’s Oratory</span></p>
+  <p class="cap"><span lang="fr">Dans le jeu : le phare de la Place Ville Marie balaie le centre-ville</span><span lang="en">In the game: the Place Ville Marie beacon sweeps over downtown</span></p>
 </div>
 
 <section id="ile">
@@ -238,14 +238,13 @@
     <p class="lead"><span lang="fr">Images captées dans le jeu, sans retouche.</span><span lang="en">Captured in the game, unedited.</span></p>
     <div class="carousel" role="region" aria-roledescription="carousel" aria-label="Images du jeu / Screenshots" tabindex="0">
       <div class="track">
-        <figure class="slide"><img src="img/shots/r_riot.webp" alt="Quatre étoiles : l'escouade antiémeute vous encercle" width="1600" height="900"><figcaption><span lang="fr">Quatre étoiles : l'escouade antiémeute vous encercle</span><span lang="en">Four stars: the riot squad closes in</span></figcaption></figure>
-        <figure class="slide"><img src="img/shots/p_police.webp" alt="Les agents dégainent derrière leurs voitures" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Les agents dégainent derrière leurs voitures</span><span lang="en">Officers draw their guns behind their cars</span></figcaption></figure>
-        <figure class="slide"><img src="img/shots/t_taser.webp" alt="Trois étoiles : le taser" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Trois étoiles : le taser</span><span lang="en">Three stars: the taser</span></figcaption></figure>
-        <figure class="slide"><img src="img/shots/f_fire.webp" alt="Les pompiers à l'œuvre" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Les pompiers à l'œuvre</span><span lang="en">Firefighters at work</span></figcaption></figure>
-        <figure class="slide"><img src="img/shots/b_bus.webp" alt="Les autobus de la STM sur leurs vrais trajets" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Les autobus de la STM sur leurs vrais trajets</span><span lang="en">STM buses on their real routes</span></figcaption></figure>
-        <figure class="slide"><img src="img/shots/v_bike.webp" alt="Les pistes cyclables et leurs cyclistes" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Les pistes cyclables et leurs cyclistes</span><span lang="en">The bike paths and their cyclists</span></figcaption></figure>
-        <figure class="slide"><img src="img/shots/c_winter.webp" alt="L'hiver au centre-ville" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">L'hiver au centre-ville</span><span lang="en">Winter downtown</span></figcaption></figure>
-        <figure class="slide"><img src="img/shots/d_night.webp" alt="Une nuit de pluie au centre-ville" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Une nuit de pluie au centre-ville</span><span lang="en">A rainy night downtown</span></figcaption></figure>
+        <figure class="slide"><img src="img/shots/a_ring.webp" alt="L'Anneau, Esplanade Place Ville Marie, dans l'axe de McGill College" width="1600" height="900"><figcaption><span lang="fr">L'Anneau, Esplanade Place Ville Marie, dans l'axe de McGill College</span><span lang="en">The Ring, Esplanade Place Ville Marie, on the McGill College axis</span></figcaption></figure>
+        <figure class="slide"><img src="img/shots/b_garbage.webp" alt="Les éboueurs font leur tournée" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Les éboueurs font leur tournée</span><span lang="en">The garbage crews on their rounds</span></figcaption></figure>
+        <figure class="slide"><img src="img/shots/c_pink.webp" alt="La Maison rose sur la tour de la Canada Malting" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">La Maison rose sur la tour de la Canada Malting</span><span lang="en">The Pink House on the Canada Malting tower</span></figcaption></figure>
+        <figure class="slide"><img src="img/shots/d_milk.webp" alt="La bouteille de lait Guaranteed Pure Milk" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">La bouteille de lait Guaranteed Pure Milk</span><span lang="en">The Guaranteed Pure Milk bottle</span></figcaption></figure>
+        <figure class="slide"><img src="img/shots/e_memorial.webp" alt="Le 6 décembre : 14 faisceaux depuis le belvédère Kondiaronk" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">Le 6 décembre : 14 faisceaux depuis le belvédère Kondiaronk</span><span lang="en">December 6: 14 beams from the Belvédère Kondiaronk</span></figcaption></figure>
+        <figure class="slide"><img src="img/shots/f_calder.webp" alt="L'Homme de Calder au parc Jean-Drapeau" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">L'Homme de Calder au parc Jean-Drapeau</span><span lang="en">Calder's L'Homme in parc Jean-Drapeau</span></figcaption></figure>
+        <figure class="slide"><img src="img/shots/g_bio.webp" alt="La Biosphère sur l'île Sainte-Hélène" width="1600" height="900" loading="lazy"><figcaption><span lang="fr">La Biosphère sur l'île Sainte-Hélène</span><span lang="en">The Biosphère on Île Sainte-Hélène</span></figcaption></figure>
       </div>
       <button class="nav prev" type="button" aria-label="Précédente / Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="nav next" type="button" aria-label="Suivante / Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
