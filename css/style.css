@@ -135,11 +135,13 @@ body.touch #btn-menu { display: none; }   /* (touch.js's top buttons have the me
 #splash img, #splash .bg { animation: sp-zoom 40s ease-out forwards; }
 #splash img:not(#splashfg) { filter: grayscale(var(--sp-gray, 0)); }
 @keyframes sp-zoom { from { scale: 1; } to { scale: 1.08; } }
-/* the title (public build: make_public's splash-fg.webp), sprayed onto the city once the loading is past 60 % (main.js .fg) */
+/* the title (public build: make_public's splash-fg.webp), in full colour (not greyed with the city: --sp-gray), sprayed on
+   3 s after the page opens */
 #splash #splashfg { position: absolute; left: 50%; top: 46%; width: calc(min(100vw, 178vh) * 0.5); height: auto; max-width: 92vw; object-fit: fill; box-shadow: none;
-  transform: translate(-50%, -50%) scale(1.35) rotate(-6deg); opacity: 0; filter: blur(14px) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)); animation: none; pointer-events: none;
-  transition: opacity 0.9s ease-out, transform 0.9s cubic-bezier(0.2, 1.5, 0.4, 1), filter 0.9s ease-out; }
-#splash.fg #splashfg { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); filter: blur(0) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)); }
+  transform: translate(-50%, -50%); filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)); pointer-events: none; animation: sp-title 0.9s cubic-bezier(0.2, 1.5, 0.4, 1) 3s both; }
+@keyframes sp-title {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(1.35) rotate(-6deg); filter: blur(14px) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)); }
+  to { opacity: 1; transform: translate(-50%, -50%); filter: blur(0) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)); } }
 @media (orientation: portrait) { #splash #splashfg { top: 40%; width: 86vw; } }
 body.loading #overlay { display: none; }
 body:not(.loading) #splashbar { display: none; }
