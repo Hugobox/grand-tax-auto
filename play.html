@@ -25,9 +25,9 @@
 <div id="hint" hidden></div>
 
 <!-- loading / title screen: the poster, over a blurred copy of itself; gone once the tour starts -->
-<div id="splash">
+<div id="splash" style="--sp-gray: 1">
   <div class="bg"></div>
-  <picture><source media="(orientation: portrait)" srcset="img/splash-tall.webp"><img src="img/splash.webp" alt="Royal City"></picture>
+  <picture><source media="(orientation: portrait)" srcset="img/splash-tall.webp"><img src="img/splash.webp" alt="Royal City"></picture><img id="splashfg" src="img/splash-fg.webp" alt="">
   <div id="splashbar">
     <div class="sp-row"><span id="splashstatus">Chargement…</span><span id="splashpct">0 %</span></div>
     <div class="track"><div id="splashfill"></div></div>

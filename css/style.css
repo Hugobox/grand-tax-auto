@@ -112,7 +112,8 @@ body.touch #btn-menu { display: none; }   /* (touch.js's top buttons have the me
 
 /* title screen: the poster while loading; the menu sits beside it until the tour starts */
 #splash { position: fixed; inset: 0; z-index: 2; overflow: hidden; background: #000; transition: opacity 0.6s; }
-#splash .bg { position: absolute; inset: -40px; background: url(../img/splash.webp) center / cover; filter: blur(28px) brightness(0.45); }
+/* --sp-gray: black and white at the start of the loading, the colours back as it goes (main.js) */
+#splash .bg { position: absolute; inset: -40px; background: url(../img/splash.webp) center / cover; filter: blur(28px) brightness(0.45) grayscale(var(--sp-gray, 0)); }
 #splash img { position: absolute; left: 50%; top: 0; height: 100%; transform: translateX(-50%); box-shadow: 0 0 60px rgba(0, 0, 0, 0.7); }
 #splashbar { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px max(24px, 8vw) 26px; text-align: left; color: #fff;
   font: 600 14px system-ui, sans-serif; text-shadow: 0 1px 3px #000; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.85)); }
@@ -132,32 +133,31 @@ body.touch #btn-menu { display: none; }   /* (touch.js's top buttons have the me
 #splashtip kbd { font-size: 13px; }
 #splashradio { max-width: 980px; margin: 6px auto 0; font-size: 13px; letter-spacing: 0.04em; color: #e8b04a; cursor: pointer; user-select: none; }
 #splash img, #splash .bg { animation: sp-zoom 40s ease-out forwards; }
+#splash img:not(#splashfg) { filter: grayscale(var(--sp-gray, 0)); }
 @keyframes sp-zoom { from { scale: 1; } to { scale: 1.08; } }
+/* the title (public build: make_public's splash-fg.webp), sprayed onto the city once the loading is past 60 % (main.js .fg) */
+#splash #splashfg { position: absolute; left: 50%; top: 46%; width: calc(min(100vw, 178vh) * 0.5); height: auto; max-width: 92vw; object-fit: fill; box-shadow: none;
+  transform: translate(-50%, -50%) scale(1.35) rotate(-6deg); opacity: 0; filter: blur(14px) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)); animation: none; pointer-events: none;
+  transition: opacity 0.9s ease-out, transform 0.9s cubic-bezier(0.2, 1.5, 0.4, 1), filter 0.9s ease-out; }
+#splash.fg #splashfg { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); filter: blur(0) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)); }
+@media (orientation: portrait) { #splash #splashfg { top: 40%; width: 86vw; } }
 body.loading #overlay { display: none; }
 body:not(.loading) #splashbar { display: none; }
 body.splashing #overlay { z-index: 3; justify-content: flex-end; background: transparent; padding-right: 4vw; }
 body.splashing #overlay #loading { display: none; }
 body:not(.splashing) #splash { opacity: 0; pointer-events: none; }
-@media (max-aspect-ratio: 4/3) { body.splashing #overlay { justify-content: center; padding-right: 16px; } #splash img { opacity: 0.5; } }
+@media (max-aspect-ratio: 4/3) { body.splashing #overlay { justify-content: center; padding-right: 16px; } }
 /* the loading / title screen: no game labels over it (the street's name, the phone, the job and mission banners) */
 body.loading #street, body.splashing #street, body.loading #phone, body.splashing #phone,
 body.loading #job, body.splashing #job, body.loading #mission, body.splashing #mission { display: none; }
 
-/* the character: a button with the portrait, and the chooser's page (a card per character) */
+/* the character: a button with the portrait, and the chooser's page (chooser.js: its own styles) */
 .avatar-btn { display: flex !important; align-items: center; gap: 12px; text-align: left; padding: 6px 12px 6px 6px !important; }
 .avatar-btn img { width: 44px; height: 60px; object-fit: cover; object-position: top; border-radius: 6px; background: #2c3038; }
 .avatar-btn b { font-size: 14px; }
 .avatar-btn i { margin-left: auto; font-style: normal; color: var(--accent); font-size: 13px; }
 .panel.showpeople #menu-main, .panel.showpeople #show-keys { display: none; }
 .panel.showpeople { max-width: 860px; }
-.people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; margin-top: 10px; }
-.people-grid button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px 10px; border: 1px solid #3e4148; border-radius: 12px;
-  background: linear-gradient(180deg, #2c3038, #1e2026); color: var(--fg); cursor: pointer; }
-.people-grid button:hover { border-color: #6a6d75; transform: translateY(-1px); }
-.people-grid button.on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(232, 176, 74, 0.35); }
-.people-grid img { width: 100%; aspect-ratio: 160 / 220; object-fit: contain; }
-.people-grid b { font-size: 13px; text-align: center; }
-.people-grid i { font-style: normal; font-size: 11px; color: var(--muted); text-align: center; line-height: 1.25; }
 
 /* the menu's clock: digital, with buttons either side */
 .clockset { display: flex; align-items: center; gap: 4px; flex: 1 1 100%; }
