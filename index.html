@@ -395,6 +395,9 @@
       document.documentElement.lang = l;
       document.title = titles[l];
       try { localStorage.setItem('rc-lang', l); } catch (e) {}
+      // the game starts in this language (play.html?lang=: public/i18n.js keeps it as the game's choice)
+      var play = document.querySelectorAll('a[href^="play.html"]');
+      for (var j = 0; j < play.length; j++) play[j].setAttribute('href', 'play.html?lang=' + l);
     }
     var buttons = document.querySelectorAll('.lang button');
     for (var i = 0; i < buttons.length; i++) buttons[i].onclick = function () { set(this.getAttribute('data-lang')); };

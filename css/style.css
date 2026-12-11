@@ -129,6 +129,11 @@ body.touch #btn-menu { display: none; }   /* (touch.js's top buttons have the me
 #splashtip { max-width: 980px; margin: 14px auto 0; min-height: 2.6em; font-size: 15px; line-height: 1.45; color: #ece6da; opacity: 0; transform: translateY(4px);
   transition: opacity 0.35s, transform 0.35s; }
 #splashtip.in { opacity: 1; transform: none; }
+/* the language (i18n.js langSwitch): FR | EN, top right of the loading screen */
+#splash .splash-lang { position: absolute; top: 18px; right: 18px; z-index: 3; display: flex; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 18px; overflow: hidden; background: rgba(10, 12, 16, 0.7); }
+#splash .splash-lang button { min-width: 48px; height: 34px; border: 0; padding: 0 12px; background: none; color: #cfc8ba; font: 800 13px system-ui, sans-serif; letter-spacing: 0.08em; cursor: pointer; }
+#splash .splash-lang button.on { background: #e8b04a; color: #14161a; }
+#splash .splash-lang button:not(.on):hover { color: #fff; }
 #splashtip b { color: #e8b04a; text-transform: uppercase; font-size: 12px; letter-spacing: 0.12em; margin-right: 10px; }
 #splashtip kbd { font-size: 13px; }
 #splashradio { max-width: 980px; margin: 6px auto 0; font-size: 13px; letter-spacing: 0.04em; color: #e8b04a; cursor: pointer; user-select: none; }
