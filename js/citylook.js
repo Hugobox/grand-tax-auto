@@ -58,7 +58,7 @@ float roomTreeAt(vec2 id, float office, float storey) {
 // most 13 cm cells of it, coloured or warm white, twinkling; by day the bulbs only beads
 vec4 roomTree(vec3 o, vec3 d, vec2 cell, vec2 id, float pm, out vec3 lights, out float tz) {
   float h1 = cityHash(id + 61.3), h2 = cityHash(id + 67.9);
-  float zt = 0.55 + 0.5 * h1, H = 1.55 + 0.5 * h2, cx = cell.x * 0.5 + (h1 - 0.5) * 0.6;
+  float zt = 0.55 + 0.5 * h1, H = 1.85 + 0.45 * h2, cx = cell.x * 0.5 + (h1 - 0.5) * 0.6;
   tz = zt / max(d.z, 0.03);
   vec2 q = o.xy + d.xy * tz - vec2(cx, 0.0);
   float soft = max(pm, 0.008), ax = abs(q.x), on = smoothstep(0.05, 0.5, uWinGlow);
@@ -345,8 +345,13 @@ void doorLook(vec2 w, float u, float sg, float y, float e, vec3 lit, vec3 L, ino
     // its knob's edge at lw
     float two = dw > 1.45 ? 1.0 : 0.0, lw = two > 0.5 ? dw * 0.5 : dw;
     float qx = two > 0.5 ? min(lx, dw - lx) : (cityHash(id + 1.3) < 0.5 ? lx : dw - lx);
-    float li = 0.13, l0 = dh * 0.58, l1 = dh - 0.2;   // (the lite: its inset, bottom, top)
+    // an opening found over 2.55 m tall (the dark goes on up: the glass over the door): the leaves 2.2 m, a glazed
+    // transom over them (its glass from 6 cm over the leaves to 6 cm under the lintel)
+    float lh = garage < 0.5 && dh > 2.55 ? 2.2 : dh;
+    float li = 0.13, l0 = lh * 0.58, l1 = lh - 0.2;   // (the lite: its inset, bottom, top)
     float lite = (1.0 - garage) * smoothstep(-a, a, qx - li) * smoothstep(-a, a, lw - li - qx) * smoothstep(-a, a, ly - l0) * smoothstep(-a, a, l1 - ly);
+    float tran = lh < dh ? smoothstep(-a, a, lx - 0.08) * smoothstep(-a, a, dw - 0.08 - lx) * smoothstep(-a, a, ly - lh - 0.06) * smoothstep(-a, a, dh - 0.06 - ly) : 0.0;
+    lite = max(lite, tran);
     // the door in its own materials, not the photo's (its blur of the building): at any distance its colour, up close
     // its details; set back in its frame (the lintel's shadow on its top, the jambs' on one side)
     vec3 albedo = lit;   // (what the lamp lights: the wall's photo, the door's own)
@@ -361,11 +366,11 @@ void doorLook(vec2 w, float u, float sg, float y, float e, vec3 lit, vec3 L, ino
       } else {   // painted wood (green, burgundy, navy, black, white) or varnished wood
         vec3 paint = hc < 0.18 ? vec3(0.12, 0.26, 0.16) : hc < 0.34 ? vec3(0.38, 0.08, 0.09) : hc < 0.5 ? vec3(0.1, 0.14, 0.27)
           : hc < 0.64 ? vec3(0.06, 0.06, 0.06) : hc < 0.8 ? vec3(0.85, 0.84, 0.8) : vec3(0.5, 0.33, 0.2) * (0.93 + 0.07 * sin(lx * 70.0 + sin(ly * 2.3) * 5.0));   // (its grain, along the leaf)
-        float pd = min(min(qx - li, lw - li - qx), min(ly - 0.22, dh * 0.5 - ly));   // (the lower panel's groove)
+        float pd = min(min(qx - li, lw - li - qx), min(ly - 0.22, lh * 0.5 - ly));   // (the lower panel's groove)
         float groove = smoothstep(0.012 + a, 0.012 - a, abs(pd)) * fine;
-        float seam = two * smoothstep(0.01 + a, 0.01 - a, abs(lx - dw * 0.5)) * fine;
+        float seam = two * step(ly, lh) * smoothstep(0.01 + a, 0.01 - a, abs(lx - dw * 0.5)) * fine;
         float knob = smoothstep(0.032 + a, 0.032 - a, length(vec2(qx - (lw - 0.08), ly - 1.0))) * fine;
-        float gy = clamp((ly - l0) / max(l1 - l0, 0.1), 0.0, 1.0);
+        float gy = ly > lh ? 0.8 : clamp((ly - l0) / max(l1 - l0, 0.1), 0.0, 1.0);
         vec3 glass = mix(vec3(0.05, 0.06, 0.07), vec3(0.4, 0.48, 0.58), 0.25 + 0.35 * gy);
         d = paint * (1.0 - 0.4 * groove);
         d = mix(d, glass, lite * mix(0.6, 1.0, fine));
@@ -375,7 +380,8 @@ void doorLook(vec2 w, float u, float sg, float y, float e, vec3 lit, vec3 L, ino
       float set = smoothstep(0.12, 0.0, dh - ly) * 0.45 + smoothstep(0.07, 0.0, sg > 0.0 ? lx : dw - lx) * 0.25;
       d *= 1.0 - set * fine;
       // the frame (8 cm): white, or dark against a white door
-      float frame = smoothstep(a * 1.4, -a * 1.4, min(min(lx, dw - lx), dh - ly) - 0.08) * fine;
+      float frame = smoothstep(a * 1.4, -a * 1.4, min(min(min(lx, dw - lx), dh - ly), lh < dh ? abs(ly - lh) - 0.02 : 1.0) - 0.06) * fine;
+      frame = max(frame, (lh < dh ? step(lh, ly) : 0.0) * (1.0 - tran) * fine);   // (round the transom's glass)
       d = mix(d, hd < 0.7 ? vec3(0.88, 0.87, 0.84) : vec3(0.18, 0.17, 0.16), frame);
       d = pow(d, vec3(2.2));   // (the colours above as seen: sRGB, to the shader's linear)
       col = mix(col, d * L, rect);
