@@ -148,6 +148,14 @@ body.touch #btn-menu { display: none; }   /* (touch.js's top buttons have the me
   from { opacity: 0; transform: translate(-50%, -50%) scale(1.35) rotate(-6deg); filter: blur(14px) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)); }
   to { opacity: 1; transform: translate(-50%, -50%); filter: blur(0) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6)); } }
 @media (orientation: portrait) { #splash #splashfg { top: 40%; width: 86vw; } }
+/* the music on the poster (main.js splashBeat): the title kicks with the bass (--sp-kick 0..1, the scale smoothed between
+   the slow frames of the loading), the colours bloom out from behind it with the loudness (--sp-r, vmax) */
+#splash #splashfg { scale: calc(1 + var(--sp-kick, 0) * 0.07); transition: scale 0.09s ease-out; }
+#splash img#splashcol { filter: none; box-shadow: none; --sp-cy: 46%;
+  -webkit-mask-image: radial-gradient(circle at 50% var(--sp-cy), #000 calc(var(--sp-r, 0) * 1vmax - 25vmax), transparent calc(var(--sp-r, 0) * 1vmax));
+  mask-image: radial-gradient(circle at 50% var(--sp-cy), #000 calc(var(--sp-r, 0) * 1vmax - 25vmax), transparent calc(var(--sp-r, 0) * 1vmax)); }
+@media (orientation: portrait) { #splash img#splashcol { --sp-cy: 40%; } }
+@media (prefers-reduced-motion: reduce) { #splash #splashfg { scale: 1; } }
 body.loading #overlay { display: none; }
 body:not(.loading) #splashbar { display: none; }
 body.splashing #overlay { z-index: 3; justify-content: flex-end; background: transparent; padding-right: 4vw; }
